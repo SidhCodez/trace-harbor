@@ -3,19 +3,21 @@
    ========================================================================== */
 
 :root {
-  --ink: #05080c;
-  --ink-2: #070c12;
-  --surface: #0a1119;
-  --surface-2: #0d151f;
-  --line: rgba(232, 222, 202, 0.11);
-  --line-strong: rgba(232, 222, 202, 0.22);
-  --text: #eef2f6;
-  --text-soft: #c3ccd6;
-  --muted: #95a1ae;
-  --gold: #d6b16d;
-  --gold-bright: #ecd4a6;
-  --gold-wash: rgba(214, 177, 109, 0.07);
-  --gold-line: rgba(214, 177, 109, 0.3);
+  --ink: #040a15;
+  --ink-2: #06101f;
+  --surface: #0a1628;
+  --surface-2: #0d1c33;
+  --line: rgba(174, 208, 238, 0.13);
+  --line-strong: rgba(174, 208, 238, 0.26);
+  --text: #f1f6fc;
+  --text-soft: #c5d3e3;
+  --muted: #90a4bc;
+  --aqua: #6fe3cf;
+  --aqua-bright: #a9f6e8;
+  --aqua-wash: rgba(111, 227, 207, 0.08);
+  --aqua-line: rgba(111, 227, 207, 0.34);
+  --peach: #f1b088;
+  --peach-bright: #ffc9a6;
   --serif: "EB Garamond", Georgia, "Times New Roman", serif;
   --sans: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -47,7 +49,7 @@ body {
 }
 
 ::selection {
-  background: var(--gold);
+  background: var(--aqua);
   color: #101010;
 }
 
@@ -73,7 +75,7 @@ a {
 
 a:focus-visible,
 button:focus-visible {
-  outline: 2px solid var(--gold);
+  outline: 2px solid var(--aqua);
   outline-offset: 4px;
   border-radius: 4px;
 }
@@ -104,7 +106,7 @@ ul, ol {
   left: -9999px;
   top: 12px;
   z-index: 100;
-  background: var(--gold);
+  background: var(--aqua);
   color: #0a0a0a;
   padding: 10px 18px;
   border-radius: 8px;
@@ -120,9 +122,10 @@ ul, ol {
   pointer-events: none;
   z-index: -1;
   background:
-    radial-gradient(60% 48% at 82% 4%, rgba(214, 177, 109, 0.09), transparent 65%),
-    radial-gradient(50% 40% at 6% 28%, rgba(86, 124, 165, 0.08), transparent 70%),
-    linear-gradient(180deg, #05080c 0%, #060a0f 55%, #05080c 100%);
+    radial-gradient(55% 46% at 84% 2%, rgba(111, 227, 207, 0.13), transparent 66%),
+    radial-gradient(46% 42% at 4% 32%, rgba(96, 112, 255, 0.15), transparent 72%),
+    radial-gradient(38% 30% at 56% 76%, rgba(241, 176, 136, 0.07), transparent 70%),
+    linear-gradient(180deg, #040a15 0%, #061020 55%, #040a15 100%);
 }
 
 /* --------------------------------------------------------------------------
@@ -140,7 +143,7 @@ ul, ol {
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  background: rgba(5, 8, 12, 0.82);
+  background: rgba(4, 10, 21, 0.8);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--line);
 }
@@ -149,7 +152,7 @@ ul, ol {
   display: inline-flex;
   align-items: center;
   gap: 11px;
-  color: var(--gold);
+  color: var(--aqua);
 }
 
 .brand-mark {
@@ -184,16 +187,16 @@ ul, ol {
 .nav-cta {
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--gold-bright);
+  color: var(--aqua-bright);
   padding: 9px 16px;
-  border: 1px solid var(--gold-line);
+  border: 1px solid var(--aqua-line);
   border-radius: 999px;
   white-space: nowrap;
   transition: background 0.25s var(--ease), border-color 0.25s var(--ease), color 0.25s var(--ease);
 }
 .nav-cta:hover {
-  background: var(--gold);
-  border-color: var(--gold);
+  background: var(--aqua);
+  border-color: var(--aqua);
   color: #0c0b08;
 }
 
@@ -235,7 +238,7 @@ ul, ol {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--aqua);
   box-shadow: 0 0 0 4px rgba(214, 177, 109, 0.14);
 }
 
@@ -253,7 +256,7 @@ ul, ol {
 .stay h2 em {
   font-style: italic;
   font-weight: 400;
-  color: var(--gold-bright);
+  color: var(--peach-bright);
 }
 
 .hero-lede {
@@ -290,13 +293,13 @@ ul, ol {
 }
 
 .btn-primary {
-  background: var(--gold);
+  background: var(--aqua);
   color: #0c0b08;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--aqua);
 }
 .btn-primary:hover {
-  background: var(--gold-bright);
-  border-color: var(--gold-bright);
+  background: var(--aqua-bright);
+  border-color: var(--aqua-bright);
   transform: translateY(-1px);
 }
 .btn-primary:hover svg {
@@ -314,7 +317,7 @@ ul, ol {
   transform: translateY(-1px);
 }
 .btn-ghost .mono {
-  color: var(--gold-bright);
+  color: var(--aqua-bright);
 }
 
 .hero-facts {
@@ -349,7 +352,7 @@ ul, ol {
 
 .file-preview {
   position: relative;
-  background: linear-gradient(160deg, rgba(16, 25, 36, 0.94), rgba(7, 12, 18, 0.98));
+  background: linear-gradient(160deg, rgba(14, 31, 54, 0.95), rgba(5, 13, 26, 0.98));
   border: 1px solid var(--line-strong);
   border-radius: 16px;
   box-shadow: 0 28px 70px -28px rgba(0, 0, 0, 0.9), 0 2px 0 rgba(255, 255, 255, 0.03) inset;
@@ -390,9 +393,9 @@ ul, ol {
   font-size: 0.56rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--gold-bright);
-  border: 1px solid var(--gold-line);
-  background: var(--gold-wash);
+  color: var(--aqua-bright);
+  border: 1px solid var(--aqua-line);
+  background: var(--aqua-wash);
   border-radius: 999px;
   padding: 3px 9px;
   white-space: nowrap;
@@ -432,9 +435,9 @@ ul, ol {
 }
 
 .preview-chip-gold {
-  color: var(--gold-bright);
-  border-color: var(--gold-line);
-  background: var(--gold-wash);
+  color: var(--peach-bright);
+  border-color: rgba(241, 176, 136, 0.34);
+  background: rgba(241, 176, 136, 0.08);
 }
 
 .preview-grid {
@@ -490,7 +493,7 @@ ul, ol {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--gold);
+  background: var(--aqua);
   flex-shrink: 0;
 }
 
@@ -507,8 +510,8 @@ ul, ol {
 }
 
 .dep-node {
-  border: 1px solid var(--gold-line);
-  background: var(--gold-wash);
+  border: 1px solid var(--aqua-line);
+  background: var(--aqua-wash);
   border-radius: 10px;
   padding: 10px 12px;
   display: flex;
@@ -518,7 +521,7 @@ ul, ol {
 }
 
 .dep-node-label {
-  color: var(--gold-bright);
+  color: var(--aqua-bright);
   font-size: 0.72rem;
 }
 
@@ -550,7 +553,7 @@ ul, ol {
   font-size: 0.56rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--gold-bright);
+  color: var(--aqua-bright);
 }
 
 .receipt-status-muted {
@@ -603,7 +606,7 @@ ul, ol {
 }
 
 .rule-index {
-  color: var(--gold);
+  color: var(--peach);
 }
 
 .section-rule::after {
@@ -662,7 +665,7 @@ ul, ol {
   font-size: 0.62rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold);
+  color: var(--peach);
   margin-bottom: 12px;
 }
 
@@ -717,14 +720,15 @@ ul, ol {
 .feature-row-accent {
   margin: 8px 0;
   padding: clamp(30px, 4vw, 46px) clamp(22px, 3.4vw, 44px);
-  border: 1px solid var(--gold-line);
+  border: 1px solid var(--aqua-line);
   border-radius: 16px;
   background:
-    radial-gradient(120% 160% at 100% 0%, rgba(214, 177, 109, 0.09), transparent 55%),
-    linear-gradient(160deg, rgba(16, 24, 34, 0.85), rgba(8, 13, 19, 0.9));
+    radial-gradient(120% 160% at 100% 0%, rgba(241, 176, 136, 0.11), transparent 55%),
+    radial-gradient(90% 130% at 0% 100%, rgba(111, 227, 207, 0.08), transparent 60%),
+    linear-gradient(160deg, rgba(13, 28, 51, 0.86), rgba(6, 16, 31, 0.92));
 }
 .feature-row-accent:last-child {
-  border-bottom: 1px solid var(--gold-line);
+  border-bottom: 1px solid var(--aqua-line);
 }
 
 .feature-tag {
@@ -736,7 +740,7 @@ ul, ol {
 }
 
 .feature-row-accent .feature-tag {
-  color: var(--gold-bright);
+  color: var(--aqua-bright);
 }
 
 .feature-title h3 {
@@ -772,7 +776,7 @@ ul, ol {
   top: 0.62em;
   width: 6px;
   height: 1px;
-  background: var(--gold);
+  background: var(--aqua);
 }
 
 /* --------------------------------------------------------------------------
@@ -809,7 +813,7 @@ ul, ol {
   font-family: var(--serif);
   font-style: italic;
   font-size: clamp(1.35rem, 2vw, 1.7rem);
-  color: var(--gold-bright);
+  color: var(--aqua-bright);
   line-height: 1.1;
 }
 
@@ -888,7 +892,7 @@ ul, ol {
 }
 
 .phase {
-  color: var(--gold);
+  color: var(--aqua);
   font-size: 0.7rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -921,9 +925,9 @@ ul, ol {
 }
 
 .timeline li:nth-child(2) .phase-status {
-  color: var(--gold-bright);
-  border-color: var(--gold-line);
-  background: var(--gold-wash);
+  color: var(--aqua-bright);
+  border-color: var(--aqua-line);
+  background: var(--aqua-wash);
 }
 
 /* --------------------------------------------------------------------------
@@ -939,15 +943,16 @@ ul, ol {
   border-radius: 20px;
   padding: clamp(40px, 7vw, 96px) clamp(24px, 6vw, 88px);
   background:
-    radial-gradient(85% 100% at 50% 0%, rgba(214, 177, 109, 0.09), transparent 58%),
-    linear-gradient(175deg, rgba(15, 23, 33, 0.9), rgba(6, 10, 15, 0.96));
+    radial-gradient(70% 90% at 18% 0%, rgba(111, 227, 207, 0.12), transparent 58%),
+    radial-gradient(70% 90% at 85% 8%, rgba(241, 176, 136, 0.09), transparent 58%),
+    linear-gradient(175deg, rgba(13, 28, 51, 0.9), rgba(5, 12, 24, 0.96));
   text-align: center;
 }
 
 .stay-eyebrow {
   font-size: 0.64rem;
   letter-spacing: 0.18em;
-  color: var(--gold);
+  color: var(--peach);
   margin-bottom: 22px;
 }
 
@@ -988,19 +993,19 @@ ul, ol {
 
 .stay-card:hover {
   transform: translateY(-3px);
-  border-color: var(--gold-line);
+  border-color: var(--aqua-line);
   background: rgba(255, 255, 255, 0.04);
 }
 
 .stay-card-primary {
-  background: var(--gold);
-  border-color: var(--gold);
+  background: var(--aqua);
+  border-color: var(--aqua);
   color: #0d0b07;
 }
 
 .stay-card-primary:hover {
-  background: var(--gold-bright);
-  border-color: var(--gold-bright);
+  background: var(--aqua-bright);
+  border-color: var(--aqua-bright);
 }
 
 .stay-card-label {
@@ -1051,7 +1056,7 @@ ul, ol {
 .footer-brand .brand-mark {
   width: 22px;
   height: 22px;
-  color: var(--gold);
+  color: var(--aqua);
 }
 
 .footer-note {
@@ -1071,7 +1076,7 @@ ul, ol {
 }
 
 .footer-links a:hover {
-  color: var(--gold-bright);
+  color: var(--aqua-bright);
 }
 
 /* --------------------------------------------------------------------------
