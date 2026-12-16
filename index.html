@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trace Harbor — Prelaunch</title>
+  <meta name="description" content="Trace Harbor is a prelaunch developer understanding platform that connects repository architecture with verified historical evidence. Follow the build.">
+  <meta name="theme-color" content="#06090d">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2306090d'/%3E%3Ccircle cx='32' cy='32' r='19' fill='none' stroke='%23d9b675' stroke-width='2'/%3E%3Cpath d='M32 13v38M13 32h38' stroke='%23d9b675' stroke-width='1' opacity='.45'/%3E%3Ccircle cx='32' cy='32' r='4' fill='%23d9b675'/%3E%3C/svg%3E">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div class="page-glow" aria-hidden="true"></div>
+
+  <header class="site-header" id="top">
+    <a class="brand" href="#top" aria-label="Trace Harbor home">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <circle cx="20" cy="20" r="16" stroke="currentColor" stroke-width="1"/>
+        <circle cx="20" cy="20" r="10" stroke="currentColor" stroke-width="1" opacity=".45"/>
+        <path d="M20 1v10M20 29v10M1 20h10M29 20h10" stroke="currentColor" stroke-width="1"/>
+        <circle cx="20" cy="20" r="2.5" fill="currentColor"/>
+      </svg>
+      <span class="brand-name">Trace Harbor</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <a href="#vision">Vision</a>
+      <a href="#features">What's coming</a>
+      <a href="#architecture">Architecture</a>
+      <a href="#roadmap">Roadmap</a>
+    </nav>
+
+    <a class="nav-cta" href="#stay-updated">Stay updated <span aria-hidden="true">↗</span></a>
+  </header>
+
+  <main id="main">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="status-pill">
+          <span class="status-dot" aria-hidden="true"></span>
+          Prelaunch · In development
+        </div>
+
+        <h1>
+          Every line has a history.<br>
+          <em>Every file has a place.</em>
+        </h1>
+
+        <p class="hero-lede">
+          Trace Harbor is a prelaunch developer understanding platform that maps how a repository is built—and why its most important files look the way they do. Structure and evidence, finally in one quiet, precise view.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="https://www.linkedin.com/in/siddiq-dev/" target="_blank" rel="noopener noreferrer">
+            Follow the build on LinkedIn
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="btn btn-ghost" href="https://github.com/SidhCodez" target="_blank" rel="noopener noreferrer">
+            GitHub <span class="mono">@SidhCodez</span>
+          </a>
+        </div>
+
+        <dl class="hero-facts" aria-label="Project facts">
+          <div>
+            <dt>Stage</dt>
+            <dd>Planning &amp; architecture</dd>
+          </div>
+          <div>
+            <dt>Built on</dt>
+            <dd>Understand-Anything × ColdCase</dd>
+          </div>
+          <div>
+            <dt>Shape</dt>
+            <dd>Next.js · Node.js · PostgreSQL</dd>
+          </div>
+        </dl>
+      </div>
+
+      <!-- Authored product preview -->
+      <div class="hero-visual">
+        <figure class="file-preview" aria-label="Illustrative preview of the planned Trace Harbor file view. All data is synthetic.">
+          <div class="preview-topbar">
+            <div class="preview-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+            <span class="preview-path mono">trace-harbor / repositories / harbor-api</span>
+            <span class="preview-badge">Illustrative preview</span>
+          </div>
+
+          <div class="preview-filebar">
+            <div>
+              <p class="preview-kicker mono">FILE VIEW</p>
+              <h2 class="mono">src/auth/session.ts</h2>
+            </div>
+            <span class="preview-chip preview-chip-gold">Hotspot</span>
+          </div>
+
+          <div class="preview-grid">
+            <div class="preview-col">
+              <p class="preview-label">Architectural position</p>
+
+              <div class="dep-group">
+                <span class="dep-direction">Depends on</span>
+                <ul class="dep-list">
+                  <li><span class="dep-dot"></span><span class="mono">lib/tokens.ts</span></li>
+                  <li><span class="dep-dot"></span><span class="mono">lib/crypto.ts</span></li>
+                </ul>
+              </div>
+
+              <div class="dep-link" aria-hidden="true">
+                <svg viewBox="0 0 2 34" preserveAspectRatio="none"><path d="M1 0v34" stroke="currentColor" stroke-dasharray="2 4"/></svg>
+              </div>
+
+              <div class="dep-node">
+                <span class="dep-node-label mono">session.ts</span>
+                <span class="dep-node-sub">auth module</span>
+              </div>
+
+              <div class="dep-link" aria-hidden="true">
+                <svg viewBox="0 0 2 34" preserveAspectRatio="none"><path d="M1 0v34" stroke="currentColor" stroke-dasharray="2 4"/></svg>
+              </div>
+
+              <div class="dep-group">
+                <span class="dep-direction">Depended on by</span>
+                <ul class="dep-list">
+                  <li><span class="dep-dot"></span><span class="mono">api/middleware.ts</span></li>
+                  <li><span class="dep-dot"></span><span class="mono">routes/account.ts</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="preview-col receipts">
+              <p class="preview-label">Historical receipts</p>
+
+              <article class="receipt">
+                <div class="receipt-head">
+                  <span class="receipt-status">Verified</span>
+                  <span class="receipt-id mono">commit 8f2a1c</span>
+                </div>
+                <p>Retry backoff added after the token-expiry incident in March.</p>
+              </article>
+
+              <article class="receipt">
+                <div class="receipt-head">
+                  <span class="receipt-status">Verified</span>
+                  <span class="receipt-id mono">issue #142</span>
+                </div>
+                <p>Clock-skew workaround kept for mobile clients; cleanup would reintroduce failures.</p>
+              </article>
+
+              <article class="receipt receipt-muted">
+                <div class="receipt-head">
+                  <span class="receipt-status receipt-status-muted">Linked</span>
+                  <span class="receipt-id mono">PR #209</span>
+                </div>
+                <p>Refresh path consolidated into a single session guard.</p>
+              </article>
+
+              <p class="preview-note">Synthetic data · joined from stored structural and historical outputs</p>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Vision -->
+    <section class="section vision" id="vision">
+      <div class="section-rule">
+        <span class="rule-index">01</span>
+        <span class="rule-label">The gap</span>
+      </div>
+
+      <div class="vision-grid">
+        <h2 class="section-title">Reading code without<br><em>its memory is guessing.</em></h2>
+        <div class="vision-body">
+          <p>
+            A repository tells two stories at once. One is <strong>structural</strong>: modules, boundaries, dependencies, entry points. The other is <strong>historical</strong>: incidents, workarounds, design decisions buried in commits and old discussions.
+          </p>
+          <p>
+            Trace Harbor is planned to close both gaps together—so you never have to choose between understanding where a file sits and understanding why it looks the way it does.
+          </p>
+        </div>
+      </div>
+
+      <div class="gap-pair">
+        <article>
+          <p class="gap-label">Gap one</p>
+          <h3>Structural blindness</h3>
+          <p>Individual files reveal little about module boundaries, data flow, or what breaks if they change.</p>
+        </article>
+        <article>
+          <p class="gap-label">Gap two</p>
+          <h3>Historical amnesia</h3>
+          <p><span class="mono">git blame</span> shows who touched a line—not which incident made the workaround necessary.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section features" id="features">
+      <div class="section-rule">
+        <span class="rule-index">02</span>
+        <span class="rule-label">What's coming</span>
+      </div>
+
+      <div class="features-intro">
+        <h2 class="section-title">A repository,<br><em>finally in focus.</em></h2>
+        <p>Trace Harbor is still in planning and architecture. Here is what the first release is designed to bring.</p>
+      </div>
+
+      <div class="feature-list">
+        <article class="feature-row">
+          <div class="feature-title">
+            <span class="feature-tag mono">PLANNED</span>
+            <h3>Architecture, mapped.</h3>
+          </div>
+          <div class="feature-detail">
+            <p>Understand-Anything is planned to generate a navigable architecture graph with module boundaries, dependency relationships, entry points, and high-level onboarding guides.</p>
+            <ul class="feature-points">
+              <li>Repository list &amp; architecture graph view</li>
+              <li>Module boundaries and dependency paths</li>
+              <li>Onboarding guides written for new contributors</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="feature-row">
+          <div class="feature-title">
+            <span class="feature-tag mono">PLANNED</span>
+            <h3>History, with receipts.</h3>
+          </div>
+          <div class="feature-detail">
+            <p>ColdCase is planned to trace hotspots through commits, <span class="mono">git blame</span>, pull requests, and issues—then draft verifiable case files that explain why critical files evolved.</p>
+            <ul class="feature-points">
+              <li>Hotspot list for frequently changed files</li>
+              <li>Evidence-linked case files, not just summaries</li>
+              <li>Verification checks on every historical claim</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="feature-row feature-row-accent">
+          <div class="feature-title">
+            <span class="feature-tag mono">THE JOIN</span>
+            <h3>One file view.<br>Both truths.</h3>
+          </div>
+          <div class="feature-detail">
+            <p>Open a file and see its architectural position—what it depends on and what depends on it—placed right beside its historical receipts. The view joins stored outputs from both modules and needs no extra model calls.</p>
+            <ul class="feature-points">
+              <li>Structure and history side by side</li>
+              <li>Per-file and per-module understanding</li>
+              <li>Fast, grounded, and deterministic to render</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Architecture -->
+    <section class="section architecture" id="architecture">
+      <div class="section-rule">
+        <span class="rule-index">03</span>
+        <span class="rule-label">Under the hood</span>
+      </div>
+
+      <div class="arch-head">
+        <h2 class="section-title">Three tiers.<br><em>One clear line.</em></h2>
+        <p>Designed as a clean 3-tier system and built to run on free resources: free-tier hosting, free LLM API quotas, and local Ollama for development.</p>
+      </div>
+
+      <div class="tier-ledger">
+        <article class="tier">
+          <span class="tier-name">Frontend</span>
+          <div class="tier-detail">
+            <h3>Next.js / React dashboard on Vercel</h3>
+            <p>Repository list, architecture graph, onboarding guides, hotspots, case files with evidence receipts, and the joined file view.</p>
+          </div>
+          <span class="tier-tag mono">Vercel free tier</span>
+        </article>
+
+        <article class="tier">
+          <span class="tier-name">Backend</span>
+          <div class="tier-detail">
+            <h3>Node.js REST API, queue &amp; workers</h3>
+            <p>GitHub OAuth, background workers in ephemeral sandboxes running Understand-Anything and ColdCase, plus a Shared Model Service with provider abstraction.</p>
+          </div>
+          <span class="tier-tag mono">Free-tier LLM APIs</span>
+        </article>
+
+        <article class="tier">
+          <span class="tier-name">Database</span>
+          <div class="tier-detail">
+            <h3>PostgreSQL + object storage</h3>
+            <p>Users, repositories, jobs, architecture graphs, case files, evidence, and cached GitHub metadata, with large snapshots in object storage.</p>
+          </div>
+          <span class="tier-tag mono">Neon / Supabase</span>
+        </article>
+      </div>
+
+      <div class="arch-notes">
+        <p><strong>Models:</strong> defaults to free-tier hosted APIs (Gemini, Groq, OpenRouter free models). Local Ollama with a small model is for development and privacy demos. Ollama + Llama on AWS EC2 is a documented production option—not a build dependency.</p>
+        <p><strong>GitHub:</strong> the MVP plans OAuth and repo cloning. A GitHub App with <span class="mono">push</span> webhooks for incremental updates comes later.</p>
+      </div>
+    </section>
+
+    <!-- Roadmap -->
+    <section class="section roadmap" id="roadmap">
+      <div class="section-rule">
+        <span class="rule-index">04</span>
+        <span class="rule-label">The path</span>
+      </div>
+
+      <div class="roadmap-head">
+        <h2 class="section-title">Built in the open,<br><em>phase by phase.</em></h2>
+        <p>A solo final-year project with roughly 3.5 months on the clock. Nothing is shipped yet—the roadmap below is the plan.</p>
+      </div>
+
+      <ol class="timeline">
+        <li>
+          <span class="phase mono">Phase 0</span>
+          <div>
+            <h3>Product definition &amp; research</h3>
+            <p>Scope the problem, study both upstream projects, pick free-tier services, and define success measures.</p>
+          </div>
+          <span class="phase-status">Planned</span>
+        </li>
+        <li>
+          <span class="phase mono">Phase 1</span>
+          <div>
+            <h3>Documentation &amp; architecture</h3>
+            <p>Lock the 3-tier design, data model, API contracts, job queue, and privacy notes.</p>
+          </div>
+          <span class="phase-status">In progress</span>
+        </li>
+        <li>
+          <span class="phase mono">Phase 2</span>
+          <div>
+            <h3>MVP vertical slice</h3>
+            <p>Repo URL in; architecture map and case files out; presented in the dashboard. The heaviest build phase comes first.</p>
+          </div>
+          <span class="phase-status">Planned</span>
+        </li>
+        <li>
+          <span class="phase mono">Phase 3</span>
+          <div>
+            <h3>Stabilization &amp; evaluation</h3>
+            <p>Measure ColdCase's verification pass rate on the chosen model, add incremental updates, deploy on free tiers.</p>
+          </div>
+          <span class="phase-status">Planned</span>
+        </li>
+        <li>
+          <span class="phase mono">Phase 4</span>
+          <div>
+            <h3>Hardening, report &amp; demo</h3>
+            <p>Polish, document limitations, and present the finished project.</p>
+          </div>
+          <span class="phase-status">Planned</span>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Stay updated -->
+    <section class="section stay" id="stay-updated">
+      <div class="stay-inner">
+        <p class="stay-eyebrow mono">PRELAUNCH · STAY CLOSE</p>
+        <h2>Be first into<br><em>the harbor.</em></h2>
+        <p class="stay-copy">
+          Trace Harbor is being built in public. Follow milestones, demos, and launch notes on LinkedIn—or read the architecture and follow the commits on GitHub.
+        </p>
+
+        <div class="stay-links">
+          <a class="stay-card stay-card-primary" href="https://www.linkedin.com/in/siddiq-dev/" target="_blank" rel="noopener noreferrer">
+            <span class="stay-card-label mono">LINKEDIN</span>
+            <span class="stay-card-title">Follow the build <span aria-hidden="true">↗</span></span>
+            <span class="stay-card-handle">linkedin.com/in/siddiq-dev</span>
+          </a>
+          <a class="stay-card" href="https://github.com/SidhCodez" target="_blank" rel="noopener noreferrer">
+            <span class="stay-card-label mono">GITHUB</span>
+            <span class="stay-card-title">Read the code <span aria-hidden="true">↗</span></span>
+            <span class="stay-card-handle">@SidhCodez</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <circle cx="20" cy="20" r="16" stroke="currentColor" stroke-width="1"/>
+        <circle cx="20" cy="20" r="10" stroke="currentColor" stroke-width="1" opacity=".45"/>
+        <path d="M20 1v10M20 29v10M1 20h10M29 20h10" stroke="currentColor" stroke-width="1"/>
+        <circle cx="20" cy="20" r="2.5" fill="currentColor"/>
+      </svg>
+      <span>Trace Harbor</span>
+    </div>
+    <p class="footer-note">Prelaunch · Planning &amp; architecture stage. Nothing is built yet.</p>
+    <div class="footer-links">
+      <a href="https://www.linkedin.com/in/siddiq-dev/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
+      <a href="https://github.com/SidhCodez" target="_blank" rel="noopener noreferrer">GitHub</a>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+</body>
+</html>
