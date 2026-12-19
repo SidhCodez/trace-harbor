@@ -2,13 +2,13 @@
 
 |||
 |---|---|
-|**Version**|0.1 (draft, planning stage)|
+|**Version**|0.2 (planning stage; simplified MVP)|
 |**Date**|December 19, 2026|
 |**Product owner**|Siddiq (solo developer, final-year college project)|
-|**Status**|Nothing is built yet. Every feature below is _planned_.|
-|**Related documents**|`README.md`, `BYOK_SPEC.md`, TRD (to be written), ADRs (to be written)|
+|**Status**|Planning. ColdCase (my own project) exists as the history module; Trace Harbor's map, login, storage, and File View are not built yet.|
+|**Related documents**|`README.md`, `TRD.md`, `SYSTEM_ARCHITECTURE.md`, `DATABASE_SCHEMA.md`, `Explanation/TECH STACK EXPLAINED.md`, `Implentations/BYOK-SPEC.md` (deferred)|
 
-> **How to read the targets in this document.** Numeric targets (latency, accuracy, token budgets) are _proposed starting values_. They must be replaced with measured baselines after the first real test runs in Phase 1 and Phase 3. Where a value is an assumption, it is marked as one.
+> Numbers marked _proposed_ are starting values to be replaced by measurements from the Phase 1 spike. Items marked _verify_ must be checked before use.
 
 ---
 
@@ -16,361 +16,279 @@
 
 **Trace Harbor**
 
-## 2. One-Line Product Description
+## 2. One-Line Description
 
-An open-source web platform that shows developers _how a codebase is structured_ and _why its most important files look the way they do_, backed by verifiable evidence from the repository's own history.
+An open-source web platform that shows developers how a codebase is structured and why its most important files look the way they do, backed by verifiable evidence from the repository's history.
 
 ## 3. Problem Statement
 
-Developers who join an unfamiliar repository, or return to an old one, face two recurring gaps:
+Developers joining an unfamiliar repository face two gaps:
 
-1. **Structural blindness.** Reading files one by one does not reveal module boundaries, dependencies, entry points, or what else is affected when a file changes.
-2. **Historical amnesia.** `git blame` shows who last touched a line, but not _why_ a workaround exists, which bug or incident caused it, or which regression a "cleanup" might bring back.
+1. **Structural blindness.** Reading files one by one does not show module boundaries, dependencies, entry points, or what else a change affects.
+2. **Historical amnesia.** `git blame` shows who last touched a line, not why a workaround exists, which bug caused it, or what regression a cleanup might bring back.
 
-Existing tools tend to cover only one side: code-navigation and architecture tools show structure but not reasons, while history tools show raw commits but not an explained, checkable story. AI summarizers can sound confident but may invent explanations that the repository does not support. There is no simple, free, open-source tool that joins structure and history in one place **and checks the AI's claims against real evidence**.
+AI summaries sound confident but can invent reasons. Trace Harbor pairs a structure map with history claims that are checked against real evidence, and joins them in one File View.
 
 ## 4. Target Users
 
-| Persona                             | Description                                                                                      | Primary need                                                     |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------- |
-| **New contributor (primary)**       | A developer, student or open-source contributor joining an unfamiliar small or medium repository | Understand the layout and the reasons behind risky files quickly |
-| **Maintainer of a small project**   | Owns a small open-source repo and wants contributors to onboard faster                           | A ready-made onboarding guide and a record of past decisions     |
-| **Reviewer or returning developer** | Revisits a codebase after months, or must judge a change to an unfamiliar file                   | See what depends on a file and what past problems shaped it      |
-| **Self-hoster / tinkerer**          | Runs the tool locally with their own model key or local model                                    | Setup in minutes, full control of data                           |
+| Persona | Description | Need |
+|---|---|---|
+| **New contributor (primary)** | Developer or student joining an unfamiliar small/medium public repository | Understand layout and risky files quickly |
+| **Maintainer** | Owns a small open-source repo | Faster contributor onboarding and a record of past decisions |
+| **Reviewer / returning developer** | Revisits a codebase or judges a change to an unfamiliar file | See what depends on a file and what past problems shaped it |
 
-Not targeted in the MVP: large enterprises, teams needing SSO and audit logs, or users with very large monorepos.
+Not targeted in the MVP: large enterprises, monorepos, private repositories, teams needing SSO/audit logs.
 
-## 5. User Pain Points
+## 5. Proposed Solution
 
-- "I cannot tell which parts of this repository matter or where to start."
-- "If I change this file, I do not know what else might break."
-- "There is a strange workaround here, and nobody remembers why it exists."
-- "The commit messages are short and the pull request discussions are scattered across issues."
-- "AI summaries sound right but I cannot tell whether they are true."
-- "I do not want to pay for yet another AI subscription, and I do not want my code sent somewhere I did not choose."
+Trace Harbor combines two modules behind one 3-tier web application (React frontend, Node/Express backend, PostgreSQL database) and requires GitHub sign-in:
 
-## 6. Proposed Solution
+1. **Architecture map (new, small module):** file tree, imports/dependency graph for JavaScript/TypeScript and Python, entry points, short module summaries, and a plain-language onboarding guide.
+2. **Historical evidence (reuse ColdCase):** finds hotspot files, collects commits, blame, pull requests and issues, has a model draft claims with evidence IDs, and verifies each "stated" claim with a deterministic verbatim quote check. Unsupported claims are dropped. Inferred claims are labeled as guesses and capped at LOW confidence.
+3. **File View (new, main selling point):** selecting a file shows its architectural position (what it depends on, what depends on it) beside its verified history. It reads saved results and makes no new model calls.
 
-Trace Harbor combines two analysis modules behind one 3-tier web application (Frontend, Backend, Database).
+The history module already exists as [ColdCase](https://github.com/SidhCodez/ColdCase) (TypeScript monorepo: core schemas/verifier, pipeline, Express worker, React viewer, eval). Trace Harbor extends it instead of rebuilding it.
 
-1. **Architecture and Onboarding module** (based on Understand-Anything). Maps repository structure, module boundaries, dependencies and entry points, and writes a plain-language onboarding guide.
-2. **Historical Evidence module** (based on ColdCase). Finds hotspot files, collects related commits, blame data, pull requests and issues, has a model draft explanations ("claims"), and then **verifies each claim with deterministic, non-AI checks** against the collected evidence. Only verified claims become "receipts" in a case file.
-3. **File View** (the combined feature). Selecting a file shows its architectural position (what it depends on, what depends on it) next to its verified history. This is a join of the two modules' stored outputs and needs no extra model calls.
+Supporting decisions:
 
-Supporting design decisions:
+- **GitHub sign-in is required** (college requirement). Users add a repository by pasting a public GitHub URL or picking one of their public repositories.
+- **Public repositories only in the MVP.** No GitHub App, no webhooks, no incremental updates.
+- **Free-only.** One OpenAI-compatible model adapter configured by environment variables (free endpoint or local Ollama). No paid services, no card.
+- **Simple jobs.** One job at a time; the browser polls job status. No live streaming, queue service, or pause/resume in the MVP.
+- **No Understand-Anything plugin dependency.** We use only the idea of a map + guide and build a small version ourselves.
 
-- **Bring your own key (BYOK).** Users supply their own model provider key (see `BYOK_SPEC.md`). The project owner supplies no shared key.
-- **Simple repository intake.** Paste a repository URL or connect through GitHub OAuth, then clone and analyze. A GitHub App with push webhooks for incremental updates is a later stretch goal.
-- **Built on free resources.** Free-tier hosting and databases, free model tiers or local models.
-- **Pull-request review is out of scope.** PR-Agent and automated PR comments were removed from the plan to keep the project achievable.
-
-## 7. Product Goals
+## 6. Goals
 
 ### Product goals
 
-- PG1. Reduce the time for a newcomer to understand a small repository's layout and key risks.
-- PG2. Make every historical explanation **checkable**, with a link to the evidence behind it.
-- PG3. Be usable with zero paid services: free hosting, user-supplied keys, optional local models.
+- PG1. Help a newcomer understand a small repository's layout and key risks.
+- PG2. Make every historical explanation checkable, with a link to its evidence.
+- PG3. Cost $0: free model endpoints or local Ollama, free-tier hosting, local Docker path.
 - PG4. Be easy to self-host.
 
 ### Project goals (final-year project)
 
-- PJ1. Deliver a working end-to-end vertical slice: repository in, architecture map and case files out, visible in the dashboard.
-- PJ2. Follow and document a real software development lifecycle (research, PRD, architecture, build, test, deploy).
-- PJ3. Produce measured evaluation results (accuracy, verification pass rate, token usage, latency) for the final report and viva.
-- PJ4. Complete the main build while the time-limited coding credit is still available (credit expires January 11, 2027).
+- PJ1. Deliver a working vertical slice: GitHub sign-in, repository in, map and case files out, File View visible in the dashboard.
+- PJ2. Follow a documented software lifecycle (research, docs, build, test, deploy, evaluation).
+- PJ3. Produce measured evaluation results (verification pass rate, token usage, latency) for the report.
+- PJ4. Finish the main build while the coding credit is available (expires January 11, 2027).
 
-## 8. User Stories
+## 7. User Stories
 
-**Onboarding and structure**
+**GitHub and repositories**
 
-- US1. As a new contributor, I want to paste a repository URL and get an architecture overview, so I know where to start.
-- US2. As a new contributor, I want a written onboarding guide that lists entry points and main modules, so I can read the code in a sensible order.
-- US3. As a developer, I want to see what depends on a file, so I understand the impact of changing it.
+- US1. As a student, I want to sign in with GitHub, so I can use the app with my GitHub account (college requirement).
+- US2. As a user, I want to paste a public repository URL or pick one of my GitHub repositories, so adding a repo is quick.
+- US3. As a user, I want to see the analysis status while it runs, so I know it is working.
+
+**Structure and guide**
+
+- US4. As a new contributor, I want an architecture map (files, imports, entry points, module summaries), so I know how the code is organized.
+- US5. As a new contributor, I want a short onboarding guide telling me where to start.
 
 **History and evidence**
 
-- US4. As a developer, I want a list of hotspot files, so I know which files are risky or frequently changed.
-- US5. As a developer, I want a case file explaining why a hotspot looks the way it does, with links to the commits, pull requests or issues that prove it.
-- US6. As a skeptical user, I want unverified claims to be hidden or clearly marked, so I am not misled by the AI.
+- US6. As a developer, I want a list of hotspot files, so I know which files are risky or frequently changed.
+- US7. As a developer, I want a case file explaining why a hotspot looks the way it does, with links to real commits, PRs, or issues.
+- US8. As a skeptical user, I want guessed claims clearly labeled and unsupported claims dropped, so I am not misled.
 
 **Combined view**
 
-- US7. As a reviewer, I want one page per file that shows its structure and history together, so I can judge a change quickly.
-
-**Keys, privacy and control**
-
-- US8. As a user, I want to enter my own model key and have it validated, so I control cost and privacy.
-- US9. As a privacy-conscious user, I want a "use for this run only" option, so my key is not kept.
-- US10. As a user on a free quota, I want to see an estimate before a run and a pause-and-resume option if my limit is reached, so a job never fails silently.
-- US11. As a self-hoster, I want to run the whole system locally with environment variables and an optional local model.
+- US9. As a reviewer, I want one page per file showing structure and history side by side.
 
 **Account and data**
 
-- US12. As a user, I want to sign in with GitHub and see only my own analyses.
-- US13. As a user, I want to delete a repository's analysis and my saved keys at any time.
+- US10. As a user, I want to see only my own analyses and delete them.
 
-## 9. Functional Requirements
+## 8. Functional Requirements
 
-### 9.1 Account and repository intake
+### 8.1 Account and repository intake
 
-- FR1. Users sign in with GitHub OAuth.
-- FR2. Users can add a repository by pasting a URL (public repositories in the MVP) or by selecting one through OAuth access.
-- FR3. The backend validates the URL, checks size limits before cloning, and rejects repositories over the configured caps with a clear message.
-- FR4. Clones happen in an ephemeral, sandboxed workspace that is deleted after the job finishes.
+- FR1. Users sign in with GitHub OAuth (free OAuth App). Sessions use a signed, HTTP-only, secure cookie.
+- FR2. Users can add a **public** repository by pasting a GitHub URL or choosing from their GitHub repositories.
+- FR3. The backend validates the URL, checks repository size caps before cloning, and returns a clear error if over a cap.
+- FR4. Clones happen in a temporary folder that is shared by both modules and deleted after the job.
 
-### 9.2 Jobs and processing
+### 8.2 Jobs
 
-- FR5. Analysis runs as an asynchronous job through a queue and background workers. The API responds immediately with a job id.
-- FR6. Job states: `queued`, `running`, `paused_rate_limited`, `failed`, `completed`, `cancelled`. Progress is reported per step.
-- FR7. A paused or failed job can be resumed without repeating completed steps.
-- FR8. Results are stored; reopening a repository never re-runs analysis unless the user asks.
+- FR5. Analysis runs as an asynchronous job; the API returns a job id immediately.
+- FR6. Job states: `queued`, `running`, `completed`, `failed`. Progress is reported as a current step.
+- FR7. The browser polls job status every few seconds while a job is active.
+- FR8. Results are stored. Reopening a repository never reruns analysis unless the user asks.
+- FR9. Size/time caps and a per-user daily job limit apply.
 
-### 9.3 Architecture and onboarding module
+### 8.3 Architecture map module (new)
 
-- FR9. Produce a module and dependency graph, a list of entry points, and a directory/module summary.
-- FR10. The dependency graph and entry points come from **code analysis, not the model**. The model is used only to write explanatory text on top of them.
-- FR11. Produce a plain-language onboarding guide stored with the graph.
+- FR10. Produce a file tree, a module/dependency graph, and a list of entry points.
+- FR11. Structural facts (imports, entry points) come from **code analysis, not the model**. Supported languages for the MVP: JavaScript/TypeScript and Python.
+- FR12. The model writes short module summaries and one onboarding guide on top of those facts.
+- FR13. If the model is unavailable, the map and facts are still shown; summaries/guide are marked unavailable or failed.
 
-### 9.4 Historical evidence module
+### 8.4 Historical evidence module (reuse ColdCase)
 
-- FR12. Identify hotspot files using history signals (for example change frequency), limited to a configurable maximum.
-- FR13. For each hotspot, collect related commits, blame information and, when available through GitHub, linked pull requests and issues.
-- FR14. The model drafts claims about why the file looks as it does, each citing specific evidence items.
-- FR15. A deterministic verifier checks every claim against the collected evidence (for example: the cited commit exists, touches the file, and the claim's key facts appear in the cited material). Only claims that pass are shown as receipts.
-- FR16. Claims that fail verification are discarded, and the failure is recorded for evaluation metrics (never shown as facts).
-- FR17. Each case file links every receipt to its source (commit, PR or issue URL).
+- FR14. Identify hotspot files by history signals, limited to a configurable maximum (proposed 5–8).
+- FR15. For each hotspot, collect commits, blame data, and linked pull requests/issues (when available through the GitHub API).
+- FR16. The model drafts claims, each citing specific evidence IDs.
+- FR17. A deterministic verifier checks every "stated" claim: cited evidence exists and the claim's quote appears verbatim in it. Only passing claims are shown as verified receipts.
+- FR18. "Inferred" claims are clearly marked as guesses and capped at LOW confidence.
+- FR19. Claims that fail verification are discarded; failures are counted for evaluation.
+- FR20. Each receipt links to its source (commit, PR, or issue URL).
 
-### 9.5 Dashboard (frontend)
+### 8.5 Dashboard
 
-- FR18. Repository list with job status.
-- FR19. Architecture view: interactive module graph plus the onboarding guide.
-- FR20. Hotspot list and case file pages with receipts.
-- FR21. **File View** showing dependencies and dependents beside verified history for the selected file.
-- FR22. Model provider settings page, job start dialog with usage estimate, and paused-job controls (resume, switch credential, cancel).
+- FR21. Repository list with job status.
+- FR22. Architecture page: interactive dependency graph plus onboarding guide and module summaries.
+- FR23. Hotspot list and case file pages with receipts.
+- FR24. **File View:** dependencies and dependents beside verified history for the selected file; non-hotspot files show an honest "not analyzed for history" state.
 
-### 9.6 AI-specific requirements
+### 8.6 AI requirements
 
-**Model selection**
+- AI1. One **Model adapter** (OpenAI-compatible over plain `fetch`) is the only code that talks to model providers. Both modules use it.
+- AI2. Configured by environment variables: `LLM_BASE_URL`, `LLM_API_KEY`, and editable model names. Never hard-coded (free model names change).
+- AI3. Works with free options: Groq free tier, Gemini's OpenAI-compatible endpoint, OpenRouter free models, or local Ollama.
+- AI4. If no model is configured or a call fails, the app shows a clear message and never writes fake claims or summaries.
+- AI5. Prompts live in the repository as named files; stored outputs record model and prompt version.
+- AI6. Evidence is trimmed to a token/character budget. Caps: top 5–8 hotspots, ~100–200 commits per hotspot, max evidence chars per claim, max model calls per job (~20–30). Hitting a cap gives partial results with a visible notice.
+- AI7. Structured JSON output is validated with Zod; invalid output is retried once, then the step is marked failed.
+- AI8. Repository text is untrusted input in prompts (delimited). Model output never triggers actions. No keys in prompts.
+- AI9. Temperature is low (0.1–0.2) for claim drafting.
+- AI10. Usage per job (calls, input/output tokens, retries, latency) is recorded without storing prompts or keys.
 
-- AI1. A **Shared Model Service** is the only component that talks to model providers. Modules never call providers directly.
-- AI2. Supported provider types in the MVP: Gemini, Groq, OpenRouter, any OpenAI-compatible endpoint, and Ollama (local or self-hosted).
-- AI3. The user selects provider and model per credential. Model names are user-editable or fetched from the provider, never hard-coded as the only choice, because free model names change often.
-- AI4. Each job uses only its owner's credential. There is no shared or default key.
-- AI5. Optional per-task model override (for example a larger-context model for onboarding guides and a faster model for claim drafting) is a nice-to-have, not an MVP requirement.
+## 9. Non-Functional Requirements
 
-**Prompt handling**
-
-- AI6. Prompts are stored as versioned templates in the repository (not inline strings), each with a version id recorded alongside outputs so results can be traced to a prompt version.
-- AI7. Evidence is packed into prompts under a **token budget**: evidence is ranked, trimmed and truncated deterministically so a prompt never exceeds the model's context limit. On `CONTEXT_TOO_LONG`, repack smaller and retry once.
-- AI8. Repository content is **untrusted input**. Prompts must clearly separate instructions from repository text (for example with delimiters), and the model's output must never be allowed to trigger actions. Credentials never appear in any prompt.
-- AI9. Claim drafting requests structured JSON output. Output that fails schema validation is retried once with a stricter prompt, then the step is marked failed (never silently accepted).
-- AI10. Temperature is set low for claim drafting and evidence-based tasks to favor consistency.
-
-**Streaming**
-
-- AI11. Job progress is streamed to the browser (server-sent events or equivalent) so users see step-by-step status without polling the whole page.
-- AI12. For long text such as the onboarding guide, the system should support token streaming from providers that offer it, falling back to a single response when they do not. Streaming of partial _claims_ is not required, because claims are only shown after verification.
-
-**Latency and time limits** _(proposed targets; calibrate after measurement)_
-
-- AI13. Job submission returns a job id in under 2 seconds.
-- AI14. First progress event reaches the browser within 5 seconds of job start.
-- AI15. Per model call timeout: 60 seconds, with up to 3 retries using exponential backoff and jitter for short rate limits and server errors.
-- AI16. End-to-end analysis of a small repository (within the configured caps) is targeted to finish within about 10 minutes on a typical free-tier provider, excluding any paused time.
-- AI17. File View and all stored-result pages load in under 1.5 seconds, because they make no model calls.
-- AI18. A hard cap on model calls per job (configurable) prevents runaway usage.
-
-**Reliability of AI behavior**
-
-- AI19. Provider failures map to normalized error codes (`INVALID_KEY`, `RATE_LIMITED`, `QUOTA_EXHAUSTED`, `MODEL_NOT_FOUND`, `CONTEXT_TOO_LONG`, `PROVIDER_UNAVAILABLE`, `BAD_OUTPUT`) with defined worker behavior, as specified in `BYOK_SPEC.md`.
-- AI20. Per-job usage (calls, input tokens, output tokens, retries, pauses, latency) is recorded without storing prompts or keys.
-
-### 9.7 Key handling
-
-- FR23. Bring-your-own-key behavior, encryption at rest, session-only mode, validation, URL safety and deletion are defined in `BYOK_SPEC.md` and are requirements of this PRD.
-
-## 10. Non-Functional Requirements
-
-|Area|Requirement|
+| Area | Requirement |
 |---|---|
-|**Security**|HTTPS only; keys encrypted at rest and never returned to the browser or logged; per-user data isolation; sandboxed, ephemeral clone workspaces; SSRF protection for custom provider URLs; input validation on all routes|
-|**Privacy**|Clear notice that code snippets go to the user's chosen provider; user can delete analyses and keys; local-model option for private code|
-|**Performance**|Stored-result pages under 1.5 s; background jobs never block the web API|
-|**Scalability (design only)**|Stateless workers that can scale by queue depth; separate queues for heavy onboarding and light tasks are a later phase. The MVP targets a handful of concurrent users|
-|**Reliability**|Jobs are resumable; failures produce clear messages; no silent data loss; partial results are saved|
-|**Cost**|Entire system runs on free tiers for hosting and database; no required paid service|
-|**Portability**|One `docker-compose` setup with API, worker and PostgreSQL for self-hosting|
-|**Maintainability**|Provider adapters and prompt templates are isolated and versioned; module code is separated from the web layer|
-|**Observability**|Structured logs with secret redaction; job and model-call metrics (counts, latency, errors)|
-|**Accessibility and usability**|Responsive layout; keyboard-usable navigation; plain-language error messages|
-|**Documentation**|PRD, TRD, ADRs, data model, API contract, test plan, threat model and agent task specs kept in the repository|
-|**Licensing**|Check licenses of Understand-Anything and ColdCase before reuse; choose the project's own license consistently with them|
+| Security | HTTPS only (except local dev); sessions signed/HTTP-only; per-user ownership checks; temporary sandboxed clones; no repository code execution; input validation; SSRF-safe URL handling for repo URLs |
+| Privacy | Clear notice that code snippets go to the configured model provider; local Ollama option; public repositories only in MVP; delete analysis anytime |
+| Performance | Stored-result pages and File View load in under 1.5 s (no model calls); background jobs never block the API |
+| Reliability | Clear error states; partial results saved; one job at a time; running jobs marked failed on unexpected restart |
+| Cost | $0: free model endpoints/Ollama, free hosting tiers, local Docker path; no card anywhere |
+| Portability | `docker compose up` runs web, API/worker, Postgres, optional Ollama |
+| Maintainability | Model adapter, prompts, verifier, and modules are separate pieces; ColdCase code reused |
+| Observability | Structured logs; per-job and per-call metrics (calls, tokens, latency, errors) |
+| Accessibility | Responsive, keyboard-usable, plain-language errors |
+| Documentation | PRD, TRD, architecture, schema, decisions, task list in the repo |
+| Licensing | Project license planned MIT; ColdCase needs a LICENSE file; Understand-Anything is inspiration only (MIT) |
 
-## 11. Core Features (MVP must-haves)
+## 10. MVP Must-Haves
 
-1. GitHub sign-in and repository intake by URL.
-2. Asynchronous analysis jobs with progress, pause, resume and cancel.
-3. Architecture map with dependency graph, entry points and onboarding guide.
-4. Hotspot detection and case files with verified receipts.
+1. GitHub sign-in and repository intake by URL or GitHub picker (public repos).
+2. Async analysis job with status polling and clear failure messages.
+3. Architecture map with dependency graph, entry points, module summaries, and onboarding guide.
+4. Hotspot detection and case files with verified receipts (reuse ColdCase).
 5. **File View** joining structure and history.
-6. BYOK model provider settings with validation, usage estimate and session-only mode.
-7. Shared Model Service with provider adapters and normalized errors.
-8. Minimal evaluation harness that records verification pass rate, token usage and latency per run.
+6. One configurable OpenAI-compatible model adapter; free endpoint or Ollama.
+7. Minimal evaluation harness recording verification pass rate, token usage, and latency.
+8. PostgreSQL persistence and local Docker setup; basic tests.
 
-## 12. Nice-to-Have Features
+## 11. Nice-to-Have (Later)
 
-- GitHub App with `push` webhooks for incremental updates (planned for the stabilization phase).
-- "Impact check": paste a list of changed files and see affected modules and their history (the same join as File View).
-- Private repository support through OAuth, with clear privacy warnings.
-- Per-task model overrides.
-- Export of the onboarding guide and case files as Markdown or PDF.
-- Search across case files.
-- Shareable read-only links to an analysis.
-- Dark mode and graph layout controls.
-- Usage dashboard per provider.
+- GitHub App with `push` webhooks for incremental updates.
+- Private repository support with a privacy notice.
+- BYOK settings with encrypted keys and session-only mode (see deferred `BYOK-SPEC.md`).
+- Impact check for a list of changed files.
+- Export to Markdown/PDF, shareable read-only links, search.
+- Live streaming (SSE), pause/resume of jobs.
+- Dark mode, graph layout controls, usage dashboard.
 
-## 13. User Journeys
+## 12. User Journeys
 
-### Journey A: New contributor explores a repository
+### Journey A: Explore a repository
 
 1. Signs in with GitHub.
-2. Opens Settings, chooses a provider, pastes a key, and sees "key verified."
-3. Pastes a repository URL. The app shows an estimate ("about N model calls") and the caps that apply.
-4. Starts the analysis and watches live progress.
-5. Opens the architecture map and reads the onboarding guide.
-6. Browses hotspots, opens a case file, and clicks a receipt to see the original commit or issue.
-7. Opens File View for a file they plan to change and sees dependents and past bugs side by side.
+2. Pastes a public repo URL or picks a repo from the list.
+3. Sees the job current step; the page polls while it runs.
+4. Opens the architecture map and reads the onboarding guide.
+5. Browses hotspots, opens a case file, clicks a receipt to see the original commit/PR/issue.
+6. Opens File View for a file and sees dependencies beside its history.
 
-### Journey B: Provider limit reached
+### Journey B: No model available or quota reached
 
-1. Job is running when the user's provider returns a quota error.
-2. The worker retries briefly, then pauses the job and records progress.
-3. The user sees: "Your provider's daily limit was reached." Actions: Resume later, Switch credential, Cancel.
-4. The user switches to another key and resumes. Finished steps are not repeated.
+1. Job runs but the model endpoint is missing, fails, or hits a free daily limit.
+2. The job finishes with partial results: the map, entry points, hotspot list, and raw evidence are still shown.
+3. AI text (guide, summaries, claims) is marked "not generated / failed" with a clear reason.
+4. The user can retry later. No fake text is shown.
 
-### Journey C: Privacy-conscious one-time run
+### Journey C: Self-hoster
 
-1. User picks "Use for this run only" and enters a key.
-2. Job runs. The key is deleted when the job ends or expires.
-3. The user later deletes the analysis from the dashboard.
-
-### Journey D: Self-hoster
-
-1. Clones the repository, copies `.env.example`, sets the encryption key and an Ollama URL.
+1. Clones the repo, copies `.env.example`, sets GitHub OAuth values, a model base URL/key/model (or Ollama), and the database URL.
 2. Runs `docker compose up`.
-3. Analyzes a small repository entirely on their own machine.
+3. Analyzes a small public repository on their own machine.
 
-## 14. MVP Scope
+## 13. MVP Scope
 
-**In scope**
+**In scope:** small public repositories; GitHub OAuth sign-in; add by URL or picker; single job runner with polling; architecture map (JS/TS + Python); ColdCase history module; File View; PostgreSQL; one OpenAI-compatible adapter; evaluation harness; local Docker; optional free-tier deploy.
 
-- Two modules (architecture and historical evidence) running on **small public repositories** within configured size caps.
-- GitHub OAuth and URL intake; single queue and worker process; PostgreSQL storage.
-- Dashboard: repository list, architecture view, onboarding guide, hotspots, case files, File View.
-- BYOK with the listed providers, validation, session-only mode, usage estimate, pause and resume.
-- Progress streaming.
-- Basic evaluation harness and logging of usage metrics.
-- Free-tier deployment of the dashboard, API/worker and database, plus a `docker-compose` self-hosting path.
-- Core documentation pack for the project report.
+**Indicative timeline** _(solo developer, agent-assisted)_
 
-**Indicative timeline** _(assumption: solo developer; agent-assisted coding)_
-
-|Phase|Dates|Output|
+| Phase | Dates | Output |
 |---|---|---|
-|0. Product definition and research|Dec 20 - Dec 22, 2026|Product brief, competitor table, this PRD finalized|
-|1. Technical spikes|Dec 23 - Dec 26|License check; each module run on a test repo; stub model service; first token and latency measurements|
-|2. Documentation and agent specs|Dec 27 - Dec 31|TRD, ADRs, data model, API contract, test plan, threat model, agent task specs|
-|3. Core build with time-limited coding credit|Jan 1 - Jan 11, 2027|Vertical slice: repository in, map and case files out, shown in dashboard|
-|4. Stabilize and evaluate|Jan 12 - Feb 15|Tests, evaluation results, incremental updates (stretch), UX polish|
-|5. Deploy, harden, report|Feb 16 - Mar 15|Free-tier deployment, security review, demo repositories, report and presentation|
+| 0–1. Slim docs + spike | Dec 20 – Dec 31, 2026 | Updated docs; one-day spike: clone a repo once, map facts, run ColdCase with one free model, measure tokens/time |
+| 2. MVP vertical slice | Jan 1 – Jan 11, 2027 | Sign in, add repo, job polling, map, case files, File View, Postgres |
+| 3. Stabilize and evaluate | Jan 12 – Feb 15, 2027 | Tests, fixes, evaluation results, polish, optional live deploy |
+| 4. Harden, report, demo | Feb 16 – Mar 15, 2027 | Hardening, report, demo script with saved results, limitations |
 
-> **Schedule risk:** the coding credit window is short (about 23 days from the PRD date, and only about 11 days of it is for building). Phases 0 to 2 must stay tight and produce precise task specs for the coding agent.
+> Schedule risk: the coding credit ends January 11, 2027. Docs and spike must finish before Jan 1 so the build window is used on the vertical slice.
 
-## 15. Out-of-Scope Features
+## 14. Out of Scope (deferred / not built)
 
-- Automated pull-request review, PR summaries, or posting comments on GitHub (PR-Agent integration was removed).
-- Any shared or project-provided model key, billing, credits, or paid plans.
-- Team or organization accounts, SSO, role-based access control, audit logs.
-- Multi-tenant production hardening and autoscaling GPU or inference clusters (designed and documented only).
-- Support for very large repositories or monorepos.
-- Real-time collaboration or comments inside the app.
-- Code editing, code generation, or automated fixes.
-- Mobile apps.
-- Analysis of non-Git version control systems.
-- A guarantee that analysis is complete or correct for every language or repository layout (supported languages will be listed after Phase 1 spikes).
+- Understand-Anything plugin or code integration.
+- GitHub App, push webhooks, incremental updates, PR review bot.
+- Private repos, teams, organizations, SSO, RBAC, audit logs.
+- BYOK UI, encrypted user keys, session-only keys (deferred; keep spec only).
+- Separate provider SDKs and multi-provider settings UI.
+- Queue services (pg-boss/Redis), live streaming (SSE), pause/resume.
+- Vector search, embeddings, repository Q&A chat.
+- Very large repositories/monorepos, mobile apps, code editing/generation.
 
-## 16. Success Metrics
+## 15. Success Metrics
 
-Targets are _proposed_ and will be replaced by measured baselines after the first evaluation runs. Measure on a fixed set of 3 to 5 small repositories chosen in Phase 1 (varying in language and history quality).
+Targets are _proposed_ and replaced by measured baselines on a fixed set of 3–5 small public repos (plus one synthetic repo).
 
-### Product and usage metrics
-
-|Metric|Definition|Proposed target|
+| Metric | How measured | Proposed target |
 |---|---|---|
-|Time to first insight|From adding a repository to opening the architecture view|Under 10 minutes for in-cap repositories|
-|Onboarding completion|Share of started jobs that complete (including resumed)|90% or higher on test repositories|
-|File View usefulness|Rating from a small user test (5 to 8 people) answering "Did this help you understand the file?"|Average 4 out of 5 or higher|
-|Setup success|Share of test users who add a working key without help|80% or higher|
-|Self-host setup|Time for a new person to run locally from the guide|Under 15 minutes|
+| Time to first insight | From adding repo to opening the map | Under 10 minutes for in-cap repos |
+| Job completion | Completed jobs / started jobs | 90%+ on test repos (with model available) |
+| File View usefulness | Small user test (5–8 people) | Average 4/5 or higher |
+| Self-host setup | Time to run locally from guide | Under 15 minutes |
+| Structural accuracy | Compare dependency edges and entry points with hand-checked ground truth | Precision 85%+, recall 70%+ (assumption) |
+| Claim accuracy (receipts) | Manual audit of ~30 shown receipts | 90%+ supported |
+| Verification pass rate | Verified claims / drafted claims | Reported per model/prompt version |
+| Hallucination rate (shown) | Unsupported shown receipts / audited receipts | 5% or lower; zero receipts with non-existent source |
+| Token usage / calls | Per job and per step | Within caps (proposed 20–30 calls, ~250k tokens max) |
+| Page load | Stored pages and File View | Under 1.5 s at 95th percentile |
+| Failure/retry rate | Calls ending in each error code | `BAD_OUTPUT` after retry below 5% |
 
-### AI quality metrics
-
-|Metric|How it is measured|Proposed target|
-|---|---|---|
-|**Structural accuracy**|Compare generated dependency edges and entry points with a hand-checked ground truth on the test repositories: precision and recall|Precision 85% or higher; recall 70% or higher (assumption; adjust after baseline)|
-|**Claim accuracy (receipts)**|Manual audit of a random sample (for example 30 receipts): is each claim supported by the linked evidence?|90% or higher of shown receipts judged supported|
-|**Verification pass rate**|Claims passing the deterministic verifier divided by claims drafted, per model|Reported per model and prompt version; no fixed target, used for comparison|
-|**Hallucination rate (drafted)**|Share of drafted claims rejected by the verifier because evidence does not support them|Tracked and reported; goal is a downward trend across prompt versions|
-|**Hallucination rate (shown)**|Share of _displayed_ receipts found unsupported in the manual audit|5% or lower; zero tolerance for receipts with a non-existent source|
-|**Token usage**|Input and output tokens per completed job and per step|Within the cap set from the Phase 1 measurement; recorded per run|
-|**Model calls per job**|Number of provider requests, including retries|At or below the configured hard cap|
-|**Response time (jobs)**|Total job duration excluding paused time|About 10 minutes or less for in-cap repositories|
-|**Response time (pages)**|Load time of stored-result pages and File View|Under 1.5 seconds at the 95th percentile|
-|**Model call latency**|Median and 95th percentile per provider|Reported; calls time out at 60 seconds|
-|**Failure and retry rate**|Share of calls ending in each normalized error code|Reported; `BAD_OUTPUT` after retry below 5%|
-
-### Security metrics
-
-- Zero plaintext keys found in database dumps, logs or API responses (automated tests).
-- All BYOK acceptance criteria in `BYOK_SPEC.md` pass.
-
-## 17. Risks and Assumptions
+## 16. Assumptions and Risks
 
 ### Assumptions
 
-- A1. The two upstream modules can be run as libraries or commands whose outputs can be stored and joined (to be verified in Phase 1).
-- A2. Free model tiers or local models can produce structured output good enough to pass the verifier at a reasonable rate (to be measured).
-- A3. Small public repositories are sufficient to demonstrate the product's value.
-- A4. Users are willing to supply their own keys.
-- A5. Upstream licenses allow reuse in an open-source project (to be checked).
-- A6. Free-tier hosting is sufficient for a demo-scale audience.
-- A7. One developer with coding agents can deliver the MVP in the planned timeline.
+- A1. ColdCase's pipeline can be adapted to return a snapshot, share a clone, and use a configurable model adapter (Phase 1 spike).
+- A2. Free model endpoints or small local models can produce output that passes the verifier often enough to be useful (to measure).
+- A3. Small public repositories are enough to demonstrate value.
+- A4. Free-tier hosting/DB limits are enough for a demo-scale audience.
+- A5. One developer with coding agents can deliver the trimmed MVP in the timeline.
 
 ### Risks
 
-|#|Risk|Likelihood|Impact|Mitigation|
+| # | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
-|R1|**API rate limits or quotas** on user keys stop jobs|High|Medium|Usage estimate before runs; backoff and retry; pause and resume; hard caps; fallback to another credential; small repo limits|
-|R2|**Bad model outputs** (invalid JSON, wrong claims, weak guides)|High|High|Structured output with schema validation; low temperature; deterministic verifier drops unsupported claims; prompt versioning and evaluation; manual audits|
-|R3|**Provider downtime or changes** (models retired, endpoints down)|Medium|Medium|Provider abstraction; user-selectable models; normalized errors; ability to switch provider; local Ollama option; pre-analyzed demo repositories for the viva|
-|R4|**Hallucinated history shown as fact**|Medium|High|Only verified receipts are shown, each linked to its source; unverified claims hidden|
-|R5|**Prompt injection** through malicious repository content|Medium|High|Treat repo text as untrusted; delimiters; no tool or action execution from model output; credentials never in prompts|
-|R6|**Key leakage**|Low-Medium|Very high|Encryption at rest, redaction, no key in browser or logs, ownership checks, tests (`BYOK_SPEC.md`)|
-|R7|**Privacy expectations**: free provider tiers may use submitted data|Medium|Medium|Explicit notice at key setup; recommend paid tier or local models for private code; public repositories only in the MVP|
-|R8|**Integration difficulty**: two projects with different inputs and outputs|High|High|Early spikes; shared context schema defined in the TRD; extra time budgeted in Phase 4|
-|R9|**Time-limited coding credit** expires January 11, 2027|High|High|Precise agent task specs; vertical slice first; commit often; use other tools for testing and deployment afterward|
-|R10|**Scope creep** (too many features for a solo project)|High|Medium|Strict MVP list; out-of-scope list; enterprise features documented but not built|
-|R11|**Hosting limits** (free-tier CPU, memory, sleep) slow or stop jobs|Medium|Medium|Size and time caps; resumable jobs; self-host path; pre-analyzed demos|
-|R12|**License conflict** with upstream projects|Low-Medium|High|Check licenses in Phase 1 before committing to design|
-|R13|**Abuse of the hosted service** (spam jobs, key testing)|Medium|Medium|Login required, per-user rate limits, validation lockout, repository caps|
-|R14|**Unsupported languages or unusual repository layouts** give poor maps|Medium|Medium|State supported languages clearly; show confidence or limits in the UI|
+| R1 | Free model rate limits/daily quotas stop jobs | High | Medium | Small caps; caching; clear partial result; retry later; pre-analyzed demos |
+| R2 | Bad model output (invalid JSON, weak claims) | High | High | Schema validation; strict verifier; inferred claims capped at LOW; eval harness |
+| R3 | Provider/model changes or retirement | Medium | Medium | Env-configured base URL and model names; Ollama fallback |
+| R4 | Hallucinated history shown as fact | Medium | High | Only quote-verified stated claims trusted; receipts link to source; guesses labeled |
+| R5 | Prompt injection via repository text | Medium | High | Delimiters; no tools/actions from model output; evidence-ID checks; verifier |
+| R6 | Key leakage | Low | High | Model key stays in server env; never returned/logged; no BYOK storage in MVP |
+| R7 | ColdCase refactor issues (shared clone, snapshot return, mock fallback) | Medium | Medium | Phase 1 spike; small incremental changes with tests |
+| R8 | Coding credit expires Jan 11, 2027 | High | High | Finish docs/spike by Dec 31; vertical slice first; free tools after |
+| R9 | Scope creep | Medium | Medium | Strict MVP list; future list; small docs |
+| R10 | Hosting sleep/compute limits | Medium | Medium | Local Docker primary; saved demo results; poll only during active jobs |
+| R11 | License missing on ColdCase / upstream | Low | Medium | Add MIT LICENSE files; Understand-Anything used as idea only |
 
-## 18. Open Questions
+## 17. Open Questions
 
-1. What are the exact license terms of Understand-Anything and ColdCase, and what license will Trace Harbor use?
-2. Which languages will the MVP officially support?
-3. What exact caps (repository size, files, hotspots, model calls) apply after the first measured run?
-4. Which provider is the recommended default for the free path in onboarding copy?
-5. Will the hosted demo require login for every analysis, or allow limited public runs?
-6. Which 3 to 5 repositories form the fixed evaluation set?
+1. Which free model endpoint/model do we use as the default in `.env.example` and onboarding (measure in spike)?
+2. Exact default caps (repo size, files, hotspots, commits, calls) after the spike.
+3. Which 3–5 repositories form the fixed evaluation set (plus one synthetic)?
+4. GitHub OAuth app scopes needed for sign-in and repo picker (public repos only) — verify in spike.
+5. Confirm current free-tier terms for Neon, Render, Cloudflare Pages/Vercel, and GitHub Actions.

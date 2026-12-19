@@ -1,24 +1,24 @@
 {
   "main": {
-    "id": "245e329ec9b79753",
+    "id": "d5703ac671f59367",
     "type": "split",
     "children": [
       {
-        "id": "b7091a2e1756fe03",
+        "id": "0edafa3e6c16a813",
         "type": "tabs",
         "children": [
           {
-            "id": "0424c87ca729583b",
+            "id": "88fc78ab15516a86",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "DOCS/TRD.md",
+                "file": "DOCS/DATABASE_SCHEMA.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "TRD"
+              "title": "DATABASE_SCHEMA"
             }
           }
         ]
@@ -27,15 +27,15 @@
     "direction": "vertical"
   },
   "left": {
-    "id": "571d05ed5d9f84c3",
+    "id": "28199b31e0cc0223",
     "type": "split",
     "children": [
       {
-        "id": "03be26989ba4e651",
+        "id": "45204b61e9296f72",
         "type": "tabs",
         "children": [
           {
-            "id": "2a4d9aab4435f4d2",
+            "id": "74660471293360bc",
             "type": "leaf",
             "state": {
               "type": "file-explorer",
@@ -50,7 +50,7 @@
             }
           },
           {
-            "id": "7778b701ee590c0b",
+            "id": "cc67b0a71ef02c1c",
             "type": "leaf",
             "state": {
               "type": "search",
@@ -67,7 +67,7 @@
             }
           },
           {
-            "id": "d7bf6e1464727b22",
+            "id": "546acaee744155ac",
             "type": "leaf",
             "state": {
               "type": "bookmarks",
@@ -86,20 +86,20 @@
     "width": 300
   },
   "right": {
-    "id": "33fd3e5f8f72db9d",
+    "id": "80a52097faa0b002",
     "type": "split",
     "children": [
       {
-        "id": "01126b0905964c9b",
+        "id": "03aa6df105752db2",
         "type": "tabs",
         "children": [
           {
-            "id": "5e3599865fe72b3a",
+            "id": "15dee6cfa3c5c99f",
             "type": "leaf",
             "state": {
               "type": "backlink",
               "state": {
-                "file": "README.md",
+                "file": "DOCS/DATABASE_SCHEMA.md",
                 "collapseAll": false,
                 "extraContext": false,
                 "sortOrder": "alphabetical",
@@ -113,12 +113,12 @@
             }
           },
           {
-            "id": "f32c0558e6990601",
+            "id": "83f52ecf2d6377f5",
             "type": "leaf",
             "state": {
               "type": "outgoing-link",
               "state": {
-                "file": "README.md",
+                "file": "DOCS/DATABASE_SCHEMA.md",
                 "linksCollapsed": false,
                 "unlinkedCollapsed": true
               },
@@ -127,7 +127,7 @@
             }
           },
           {
-            "id": "0a24c22f0806edea",
+            "id": "e8588ce4970902a0",
             "type": "leaf",
             "state": {
               "type": "tag",
@@ -142,7 +142,7 @@
             }
           },
           {
-            "id": "24c0c326ac3824eb",
+            "id": "6bcc563092cd600d",
             "type": "leaf",
             "state": {
               "type": "all-properties",
@@ -156,12 +156,12 @@
             }
           },
           {
-            "id": "fd5cede47781ccb2",
+            "id": "940989f41fcabefc",
             "type": "leaf",
             "state": {
               "type": "outline",
               "state": {
-                "file": "README.md",
+                "file": "DOCS/DATABASE_SCHEMA.md",
                 "followCursor": false,
                 "showSearch": false,
                 "searchQuery": ""
@@ -188,53 +188,8 @@
       "bases:Create new base": false
     }
   },
-  "active": "0424c87ca729583b",
+  "active": "88fc78ab15516a86",
   "lastOpenFiles": [
-    "Explanation/TECH STACK EXPLAINED.md",
-    "DOCS/TRD.md",
-    "DOCS/PRD.md",
-    "Explanation/The idea in one picture.md",
-    "Implentations/BYOK-SPEC.md",
-    "DOCS",
-    "Implentations/1.0.md",
-    "README.md",
-    "Explanation",
-    "Implentations",
-    "core-modules/pr-agent",
-    "core-modules/Understand-Anything",
-    "core-modules/ColdCase/vitest.config.ts",
-    "core-modules/ColdCase/tsconfig.json",
-    "core-modules/ColdCase/temp.js",
-    "core-modules/ColdCase/temp.html",
-    "core-modules/ColdCase/skills-lock.json",
-    "core-modules/ColdCase/fixtures/fixture-repo/GROUND_TRUTH.md",
-    "core-modules/ColdCase/eval/RESULTS.md",
-    "core-modules/ColdCase/docs/coldcase-constitution.md",
-    "core-modules/ColdCase/docs/UI-SPEC.md",
-    "core-modules/ColdCase/docs/TRD.md",
-    "core-modules/ColdCase/docs/System-Architecture.md",
-    "core-modules/ColdCase/docs/SECURITY.md",
-    "core-modules/ColdCase/docs/README.md",
-    "core-modules/ColdCase/docs/Problem-statement-analysis.md",
-    "core-modules/ColdCase/docs/PROMPT_LIBRARY.md",
-    "core-modules/ColdCase/docs/PRD.md",
-    "core-modules/ColdCase/docs/EVIDENCE-MODEL.md",
-    "core-modules/ColdCase/docs/EVALUATION.md",
-    "core-modules/ColdCase/docs/ERROR HANDLING.md",
-    "core-modules/ColdCase/docs/DESIGN.md",
-    "core-modules/ColdCase/docs/DATA-MODEL.md",
-    "core-modules/ColdCase/docs/CACHE-SCHEMA.md",
-    "core-modules/ColdCase/docs/API SPECIFICATIONS.md",
-    "core-modules/ColdCase/docs/AI RULES.md",
-    "core-modules/ColdCase/apps/web/public/favicon.svg",
-    "core-modules/Understand-Anything/understand-anything-plugin/packages/dashboard/public/favicon.svg",
-    "core-modules/Understand-Anything/homepage/public/images/overview.png",
-    "core-modules/Understand-Anything/homepage/public/images/overview-structural.gif",
-    "core-modules/Understand-Anything/homepage/public/images/overview-domain.gif",
-    "core-modules/Understand-Anything/homepage/public/images/hero.jpg",
-    "core-modules/Understand-Anything/homepage/public/logo.svg",
-    "core-modules/Understand-Anything/homepage/public/icon-512.png",
-    "core-modules/Understand-Anything/homepage/public/favicon.svg",
-    "core-modules/Understand-Anything/homepage/public/favicon.png"
+    "DOCS/DATABASE_SCHEMA.md"
   ]
 }

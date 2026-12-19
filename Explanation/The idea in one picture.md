@@ -1,4 +1,4 @@
-Here is the whole app explained from zero, as if you were showing it to a friend who has never seen it.
+# Trace harbor explained
 
 Imagine you join a company and get handed a huge code-base with 2,000 files. You have two questions:
 
@@ -65,17 +65,4 @@ Your mentor's 3-tier requirement is easy to explain with a restaurant:
 6. Results go into the **database**.
 7. The frontend shows a "done" status, and you browse the map, the case files and the file view.
 
-## Why it's designed this way
-
-- **Queue and workers:** long jobs never block the website.
-- **Shared Model Service:** free AI tiers have rate limits, so one gateway can retry, wait and count tokens in one place.
-- **Saved results:** you analyze once and browse many times, which saves your free quota.
-- **Verification step:** it makes your project more credible than "an AI said so."
-
-## How _you_ will build it (the process)
-
-You'll write documents first (product brief, architecture, data model, task specs), then let Codex build from those specs in small tasks. The order is: project skeleton, database, API and login, queue and workers, model service, the two modules, then the dashboard. The first target is one complete slice: paste a repo, get a map and case files, and see them in the file view.
-
-One honest note: I've described the two modules from what your README says. When you read the two upstream repos in Phase 1, check how each one really takes input and produces output, because that decides how your workers call them and how the file view joins their data.
-
-Would you like me to turn this into a one-page "How Trace Harbor works" section for your documentation, or start the Phase 0 product brief?
+## 

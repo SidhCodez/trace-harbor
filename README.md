@@ -1,244 +1,252 @@
 # Trace Harbor
 
-> **Proposed Platform — Planning & Architecture Stage**  
-> Trace Harbor is a planned developer understanding platform that connects codebase architecture with historical evidence. It is not yet built; this document describes the proposed 3-tier architecture, workflows, technical considerations, and roadmap.
+> **Planning & Architecture Stage**  
+> Trace Harbor is a planned developer understanding platform that connects a codebase's architecture with its verified history. The history half already exists as a separate project, [ColdCase](https://github.com/SidhCodez/ColdCase). Trace Harbor adds the architecture map, the dashboard, login, and storage, and joins both views per file. No product code for Trace Harbor itself is built yet.
 
-Trace Harbor unifies **codebase architecture** and **historical evidence** into a single workflow. Instead of reading a file in isolation, Trace Harbor is designed to connect *how the system is structured* with *why the code was written or changed in the past*, and to present both together per file and per module in one dashboard.
+Trace Harbor combines two things in one place:
+
+1. **Map:** how the codebase is structured — files, imports, entry points, a dependency graph, and a short "start here" onboarding guide.
+2. **Museum:** why important files look the way they do — hotspot files, case files, and receipts (a claim backed by a verbatim quote from a commit, PR, or issue).
+
+The **File View** is the joined screen: a file's place in the architecture on one side, its verified history on the other. It reads saved results, so it makes no new AI calls.
+
+Trace Harbor is a solo final-year college project built on free resources only ($0, no payment method on any service).
 
 ---
 
 ## Contents
 
-- [Problem Statement](#problem-statement)
-- [Core Modules & How They Connect](#core-modules--how-they-connect)
-- [Proposed Architecture](#proposed-architecture)
+- [What Already Exists (ColdCase)](#what-already-exists-coldcase)
+- [MVP Scope](#mvp-scope)
+- [3-Tier Architecture](#3-tier-architecture)
 - [Core Workflows](#core-workflows)
-- [Model Hosting & Adaptation Notes](#model-hosting--adaptation-notes)
+- [Free Model Layer](#free-model-layer)
+- [Trust Rules](#trust-rules)
 - [Technology Stack](#technology-stack)
 - [Free-Resources Constraint](#free-resources-constraint)
-- [Scaling Strategy](#scaling-strategy)
 - [Security & Privacy](#security--privacy)
-- [Proposed Business Model](#proposed-business-model)
-- [Project Scope & Path to Production](#project-scope--path-to-production)
+- [Project Plan](#project-plan)
+- [Future Work](#future-work)
 - [Acknowledgments](#acknowledgments)
 
 ---
 
-## Problem Statement
+## What Already Exists (ColdCase)
 
-Developers joining an unfamiliar repository face two recurring gaps:
+ColdCase is my own project and the history module of Trace Harbor. It is a TypeScript monorepo (~4,000 lines):
 
-1. **Structural blindness:** Reading individual files does not easily reveal module boundaries, data flows, or which components depend on a change.
-2. **Historical amnesia:** `git blame` shows *who* last touched a line, but not *why* a workaround exists, which incident triggered it, or what regression a "cleanup" might reintroduce.
+- **Core (`packages/core`):** Zod schemas, `quoteCheck`, confidence tiers, invariants.
+- **Pipeline (`packages/pipeline`):** 14-step pipeline exposed as `runPipeline()`. Clones a public repo, ranks hotspot files, reads `git log`/`git blame`, links PRs and issues through the GitHub API, builds an evidence ledger, drafts claims with an LLM, runs deterministic quote checks, computes confidence, writes a repository summary, and saves a JSON snapshot.
+- **Worker (`apps/worker`):** Express server with `POST /analyze`, `GET /job/:id`, `GET /snapshot/:owner/:repo`, in-memory jobs, rate limiting, and a daily job cap.
+- **Web (`apps/web`):** React 18 + Vite + Tailwind viewer with landing, case, and file pages.
+- **Eval (`eval/`):** small evaluation harness and results.
 
-Trace Harbor is designed to close both gaps by pairing an architecture map with verifiable historical receipts, so a developer can see a file's architectural position and the decisions that shaped it in the same view.
+Trace Harbor reuses this code rather than rebuilding the history module.
 
----
+### Known ColdCase Work Items
 
-## Core Modules & How They Connect
+These gaps are fixed during the Trace Harbor build:
 
-Trace Harbor combines two upstream concepts into one cohesive pipeline:
-
-1. **Architecture & Onboarding (based on Understand-Anything)**  
-   Planned to map repository structure, module boundaries, dependency relationships, and entry points, and to generate navigable architecture views and onboarding guides.
-
-2. **Historical Evidence (based on ColdCase)**  
-   Planned to analyze commit history, `git blame`, pull requests, and issue discussions to produce verifiable "receipts" explaining why critical or frequently changed files look the way they do.
-
-### How the Modules Connect
-
-- **Structure + History:** Understand-Anything supplies *structural context* ("what components does this file belong to, what does it depend on, and what depends on it?"), while ColdCase supplies *temporal context* ("what past bugs, incidents, or design decisions shaped this file?"). The dashboard is planned to present both together per file and per module, joining their stored outputs without any extra model calls.
-- **Continuous Knowledge Loop (Planned Later Phase):** New commits on `push` are planned to trigger incremental updates to both modules, so architecture and historical evidence stay reasonably fresh without re-analyzing the entire repository.
+- Silent mock fallback: when AI keys are missing, the pipeline writes fake claims and a fake summary. It must fail clearly instead.
+- Inferred (guessed) claims are accepted too easily and can appear trusted. They must be labeled as guesses and capped at LOW confidence.
+- Hotspot contributor count bug (adds commit hashes instead of authors).
+- The pipeline returns nothing and uses fixed clone/snapshot paths on disk. It must share one temporary clone and return the snapshot object.
+- Hard-coded Groq + Gemini SDK calls and an outdated default Gemini model name. Replace with one configurable adapter.
+- Tests cover only core helpers. Storage is SQLite/local files; jobs live in memory.
+- No LICENSE file yet (plan: MIT).
 
 ---
 
-## Proposed Architecture
+## MVP Scope
 
-Trace Harbor is designed around an explicit **3-tier architecture**:
+**In scope (MVP):**
 
-- **Frontend Tier:** A Next.js/React web dashboard hosted on Vercel is planned to provide a repository list, an architecture graph view, onboarding guides, a hotspot list, and case files with evidence receipts. A **file view** is planned to show a file's architectural position (what it depends on and what depends on it) next to its historical receipts. This view is a join over the two modules' stored outputs and requires no extra model calls.
-- **Backend Tier:** A Node.js REST API with GitHub OAuth, a job queue with background workers that run Understand-Anything and ColdCase in ephemeral sandboxed workspaces, and the Shared Model Service. The Shared Model Service is a provider-abstraction layer whose default is free-tier hosted APIs (Gemini, Groq, OpenRouter free models). Local Ollama with a small model is intended for development and privacy demos. Ollama plus Llama on AWS EC2 is kept as a documented production option, not a build dependency, because GPU instances are not free.
-- **Database Tier:** PostgreSQL (Neon or Supabase free tier) is planned to store users, repositories, jobs, architecture graphs, case files and evidence, and cached GitHub metadata. Large snapshots may go to object storage.
+- GitHub sign-in with a GitHub OAuth App (required by the college). Public repositories only.
+- Add a repository by pasting a public GitHub URL **or** choosing from the signed-in user's GitHub repositories.
+- Asynchronous analysis job with simple status polling from the browser (no live streaming).
+- **Map:** file tree, imports/dependency graph for JavaScript/TypeScript and Python only, entry points, short module summaries, and an onboarding guide.
+- **History:** reuse ColdCase — hotspots, case files, verified receipts, confidence tiers, repository eras/key decisions.
+- **File View:** joins stored map and history per file, with no new AI calls.
+- One small evaluation harness and recorded results for the report.
+- PostgreSQL storage, local Docker setup, and $0 total cost.
 
-In the MVP, GitHub integration is simplified to **OAuth** and repository cloning. A **GitHub App with `push` webhooks** for incremental updates is planned for a later stabilization phase.
+**Out of scope for the MVP (see [Future Work](#future-work)):** Understand-Anything integration, GitHub App/webhooks, private repos, BYOK settings, encrypted user keys, separate provider SDKs, queue services, live streaming, pause/resume, vector search/Q&A chat, PR review bot, teams/enterprise features, large repos.
+
+---
+
+## 3-Tier Architecture
 
 ```mermaid
 flowchart LR
     DEV["Developer"] -->|Uses| UI
-    GH["GitHub (External)"]
+    GH["GitHub (OAuth, git, REST)"]
 
-    subgraph FE["Frontend Tier — Next.js/React Dashboard (Vercel)"]
-        UI["Repository List · Architecture Graph · Onboarding Guides · Hotspot List · Case Files & Evidence Receipts · File View (Structure + History)"]
+    subgraph FE["Frontend Tier — React + Vite (reuse ColdCase web)"]
+        UI["Repo connect (OAuth or URL) · Job status · Architecture Map · Case Files · File View"]
     end
 
-    subgraph BE["Backend Tier — Node.js REST API & Workers"]
-        API["REST API & GitHub OAuth"]
-        Q["Job Queue"]
-        W["Background Workers (Ephemeral Sandboxed Workspaces)"]
-        UA["Understand-Anything (Architecture)"]
-        CC["ColdCase (Historical Evidence)"]
-        MS["Shared Model Service (Provider Abstraction)"]
-        API -->|Enqueue Jobs| Q
-        Q --> W
-        W --> UA
-        W --> CC
-        UA --> MS
-        CC --> MS
-        MS -->|Default| LLM["Free-Tier Hosted APIs: Gemini, Groq, OpenRouter"]
-        MS -.->|Dev & Privacy Demos| OL["Local Ollama (Small Model)"]
-        MS -.->|Documented Production Option| EC2["Ollama + Llama on AWS EC2"]
+    subgraph BE["Backend Tier — Node.js + Express API + Worker (one process)"]
+        API["REST API + GitHub OAuth + sessions"]
+        W["Analysis job runner (one job at a time)"]
+        ARCH["Architecture module (new): file tree, imports, entry points, guide"]
+        HIST["History module: reuse ColdCase pipeline"]
+        MS["Model adapter: one OpenAI-compatible connector"]
+        API --> W
+        W --> ARCH
+        W --> HIST
+        ARCH --> MS
+        HIST --> MS
+        MS --> LLM["Free model endpoint or local Ollama (env configured)"]
     end
 
-    subgraph DB["Database Tier — PostgreSQL & Object Storage"]
-        PG[("PostgreSQL on Neon or Supabase Free Tier: users, repositories, jobs, graphs, case files, evidence, cached GitHub metadata")]
-        OBJ[("Object Storage: Large Snapshots")]
+    subgraph DB["Database Tier — PostgreSQL (Neon free or local Docker)"]
+        PG[("users, sessions, analyses (JSONB map + history), ai_calls, github_cache")]
     end
 
-    UI <-->|REST + OAuth| API
-    GH <-->|OAuth & Repo Cloning (MVP); Push Webhooks (Later)| API
+    UI <-->|"REST JSON + polling"| API
+    GH <-->|"OAuth, clone, GitHub API"| API
     API <--> PG
     W <--> PG
-    W --> OBJ
 ```
+
+- **Frontend:** the existing ColdCase React 18 + Vite + Tailwind app, extended with repo connection, job status, an architecture graph (React Flow), and the File View.
+- **Backend:** the existing ColdCase Express worker extended into the API tier. One process runs the API and the job runner.
+- **Database:** PostgreSQL on Neon free or Postgres in Docker. One small schema stores the map and the ColdCase snapshot as JSONB.
 
 ---
 
 ## Core Workflows
 
-The following are the two planned core workflows.
+### 1. Connect GitHub and add a repository
 
-### 1. Repository Onboarding Workflow
+1. The user signs in with GitHub (OAuth App). The college requires a GitHub connection.
+2. The user either:
+   - pastes a public GitHub URL, or
+   - picks one of their public repositories from the GitHub repo list.
+3. The backend creates an analysis record, clones the repository into a temporary folder, and starts an analysis job.
+4. The browser polls the job status every few seconds and shows the current step.
+5. When the job finishes, the repository appears in the user's list. Reopening it never reruns analysis.
 
-1. A developer starts by **pasting a repository URL or connecting through GitHub OAuth**.
-2. The **Node.js REST API** creates a repository record and enqueues an initial onboarding job.
-3. A **Background Worker** shallow-clones (or fetches history for) the repository in an ephemeral, sandboxed workspace.
-4. **Understand-Anything** builds the architectural map, module dependency graph, and high-level onboarding guide.
-5. **ColdCase** identifies repository hotspots (frequently changed or critical files), gathers linked commits, `git blame`, pull requests, and issues, and generates verified historical case files via the **Shared Model Service**.
-6. Results are saved to the database/snapshot store, allowing new contributors to browse both *how the codebase is organized* and *why key files evolved* in one dashboard.
+### 2. Analyze a repository
 
-### 2. Exploring a File or Module Workflow
+1. **Shared clone:** clone the repository once into a temporary folder (then delete it when the job ends).
+2. **Facts (no AI):**
+   - History side (ColdCase): hotspots, git history, blame, linked PRs/issues, evidence ledger.
+   - Map side (new): file tree, imports for JS/TS and Python, entry points.
+3. **AI text:** using the single model adapter:
+   - ColdCase drafts claims per hotspot (with evidence IDs).
+   - New map module writes short module summaries and one onboarding guide.
+4. **Verify (no AI):** ColdCase's deterministic quote-check and invariants run on every claim. Unsupported claims are dropped; inferred claims stay labeled and capped at LOW.
+5. **Save:** store the map JSON and the ColdCase snapshot JSON in PostgreSQL.
+6. **Finish:** delete the temporary clone and mark the job completed.
 
-1. A user opens the **web dashboard** and selects a repository.
-2. The dashboard shows the architecture graph, onboarding guides, hotspot list, and case files with evidence receipts.
-3. The user opens a **file view** (or module view) to see the file's architectural position (what it depends on and what depends on it) next to its historical receipts.
-4. Because the view joins the stored outputs of Understand-Anything and ColdCase, it renders directly from the database with no extra model calls.
-5. The user can follow receipts back to the underlying commits, pull requests, and issues to understand why the file or module looks the way it does.
+### 3. Explore a file or module
+
+1. The user opens the repository dashboard: architecture map, onboarding guide, hotspot list, case files.
+2. Opening a case file shows receipts that link back to the real commit, PR, or issue.
+3. Opening the **File View** for a file shows:
+   - **Left (map):** module, imports (what it uses), dependents (what uses it), entry-point flag.
+   - **Right (history):** ColdCase hotspot case, claims, receipts, and confidence. Files that are not hotspots show an honest "not analyzed for history" state.
+4. Both sides are saved results. No model is called.
 
 ---
 
-## Model Hosting & Adaptation Notes
+## Free Model Layer
 
-The **Shared Model Service** is planned as a provider-abstraction layer so every module calls one internal interface rather than separate LLM SDKs. Its default configuration targets **free-tier hosted APIs** (Gemini, Groq, OpenRouter free models). **Local Ollama with a small model** is intended for development and privacy demos. **Ollama plus Llama on AWS EC2** is retained as a documented production option, not a build dependency, because GPU instances are not free.
+- **One adapter:** a small OpenAI-compatible client over plain `fetch`.
+- **Configuration via environment variables:** `LLM_BASE_URL`, `LLM_API_KEY`, and editable model names (for example `LLM_MODEL`, optional `LLM_MODEL_GUIDE`). Model names are never hard-coded because free model names change.
+- **Works with free options:** Groq free tier, Gemini's OpenAI-compatible endpoint (Google AI Studio free key), OpenRouter free models, or local Ollama.
+- **No fake fallback:** if AI is not configured or fails, the job keeps the map and raw history and clearly marks AI text as unavailable or failed.
+- **Caps to stay inside free limits:** top 5–8 hotspots, read at most ~100–200 commits, cap evidence size, cap model calls per job (~20–30), reuse caches.
+- **Demo safety:** keep saved results for 2–3 demo repositories so the viva never depends on quotas or network.
 
-### Required Adaptation for ColdCase
+---
 
-ColdCase currently relies on hosted cloud APIs (such as Groq and Gemini) for claim drafting and repository era summarization. Moving it onto the Shared Model Service will require:
+## Trust Rules
 
-- **Provider abstraction:** Replacing direct Groq/Gemini SDK calls in ColdCase with a unified client targeting the Shared Model Service.
-- **Prompt & structured-output tuning:** Adjusting ColdCase's claim-generation and JSON formatting prompts so the chosen model reliably produces outputs that pass ColdCase's deterministic verification checks.
-- **Context-window budgeting:** Adapting ColdCase's evidence-packing step to fit the effective context window and throughput limits of the chosen model.
-- **Token budgeting & caching:** Capping prompt/response sizes and caching repetitive metadata and summaries to stay within free-tier quotas and rate limits.
-- **Queue retries & backoff:** Handling rate-limit and transient provider errors with retries and exponential backoff in the job queue rather than failing jobs outright.
+- **AI proposes, code verifies.** A "stated" claim is shown as trusted only if it includes a verbatim quote that exists in the cited evidence.
+- **Guesses are labeled.** "Inferred" claims are marked as guesses and never rated higher than LOW confidence.
+- **No evidence, no story.** If the evidence does not support a claim, say "no recorded reason found".
+- Keep ColdCase's 8 invariants, confidence tiers, and quote-check verifier.
 
 ---
 
 ## Technology Stack
 
-| Tier | Planned components | Free-tier technology |
-| --- | --- | --- |
-| Frontend | Next.js/React dashboard with repository list, architecture graph, onboarding guides, hotspot list, case files, evidence receipts, and file view | Vercel free tier |
-| Backend | Node.js REST API, GitHub OAuth, job queue with background workers, Shared Model Service | Free-tier Node.js hosting; free-tier LLM APIs (Gemini, Groq, OpenRouter free models); local Ollama for development |
-| Database | Users, repositories, jobs, architecture graphs, case files and evidence, cached GitHub metadata, large snapshots | PostgreSQL on Neon or Supabase free tier; object storage for large snapshots |
+| Layer | Choice | Cost |
+|---|---|---|
+| Language | TypeScript | $0 |
+| Frontend | React 18 + Vite + Tailwind CSS (reuse ColdCase), React Flow for the graph | $0 (MIT) |
+| Backend | Node.js LTS + Express + Zod (reuse ColdCase worker) | $0 (MIT) |
+| Auth | GitHub OAuth App + signed HTTP-only session cookie | $0 |
+| Database | PostgreSQL on Neon Free (or local Postgres in Docker), plain SQL | $0 |
+| History module | Reuse ColdCase (`packages/core`, `packages/pipeline`) | $0 |
+| Map module | New small module: static parsing for JS/TS + Python, LLM summaries/guide | $0 |
+| AI access | One OpenAI-compatible adapter; free endpoint or local Ollama | $0 |
+| Tests | Vitest; Playwright optional | $0 |
+| CI | GitHub Actions (public repo) | $0 |
+| Local run | Docker + docker-compose | $0 |
+| Demo hosting (optional) | Cloudflare Pages or Vercel (static Vite build), Render free web service (API), Neon free (DB) | $0 |
+
+The full stack details and free-tier notes are in `Explanation/TECH STACK EXPLAINED.md`. Requirements live in `DOCS/PRD.md`, `DOCS/TRD.md`, `DOCS/SYSTEM_ARCHITECTURE.md`, and `DOCS/DATABASE_SCHEMA.md`.
 
 ---
 
 ## Free-Resources Constraint
 
-Trace Harbor is a solo college final-year project and is planned to be built entirely on free resources: free-tier hosting, free AI tool quotas, and free LLM API tiers. This constraint shapes the design: the Shared Model Service defaults to free-tier hosted APIs, generation is bounded by token budgeting and caching, jobs use queue retries with backoff, and Ollama plus Llama on AWS EC2 remains a documented production option only because GPU instances are not free.
+This is a solo college final-year project with a **$0 budget**: no paid plans, no card on file, no trial that turns into paid. The design follows from that:
 
----
-
-## Scaling Strategy
-
-Trace Harbor's workload splits naturally into **heavyweight batch indexing** (initial onboarding) and **lighter incremental or interactive work**:
-
-- **Queue Separation:** Dedicated queues/priorities for onboarding jobs and smaller incremental jobs so large indexing runs do not block quick updates.
-- **Incremental Updates (Later Phase):** After the initial onboarding run, `push` events from the planned GitHub App are intended to trigger incremental updates only for changed files and new commits rather than re-analyzing the entire repository.
-- **Horizontal Worker Scaling:** Stateless background workers can scale out independently based on queue depth, while the Shared Model Service manages concurrency and request batching.
-- **GitHub API Rate-Limit Management:** Caching fetched repository/issue/PR metadata locally and using conditional requests (ETags) to avoid exhausting free-tier GitHub rate limits.
+- Free model endpoints or local Ollama, with one configurable adapter.
+- Small caps and caching so free daily quotas last.
+- Pre-analyzed demo repositories for the viva.
+- Local Docker as the main demo and self-host path.
+- Optional free-tier hosting; free hosts can sleep, so the app uses status polling only while a job is active.
 
 ---
 
 ## Security & Privacy
 
-Because Trace Harbor processes source code and repository history, security is a core architectural requirement:
-
-- **Least-Privilege GitHub Access:** The MVP uses GitHub OAuth scoped to repositories the user explicitly authorizes, and clones only those repositories.
-- **Isolated Execution:** Background workers clone repositories into ephemeral, sandboxed workspaces that are planned to be wiped after job completion.
-- **Model Data Handling:** Free-tier hosted APIs are the default, so source snippets sent for analysis leave the platform's infrastructure. Local Ollama with a small model is the development and privacy-demo option, and VPC-isolated Ollama plus Llama on AWS EC2 is the documented production option for keeping inference inside controlled infrastructure.
-- **Later GitHub App Phase:** When `push` webhooks are added for incremental updates, incoming deliveries are planned to be authenticated with HMAC-SHA256 signature verification before any job is enqueued.
-- **Tenant Isolation:** Logical separation per user/installation is planned and documented at the design level only; it is not part of the MVP build.
-
----
-
-## Proposed Business Model
-
-Trace Harbor is planned as an **open-core** platform (specific pricing and tier limits will be defined after MVP validation):
-
-- **Community / Self-Hosted Tier:** Open-source core aimed at individual developers, students, and small teams who want to run the API, workers, and local Ollama models on their own infrastructure.
-- **Hosted Team / Organization Tier (Planned):** A managed cloud offering providing hosted workers, managed model routing, persistent dashboards, and zero-setup GitHub OAuth onboarding.
-- **Enterprise / VPC Deployment (Planned):** Dedicated or customer-VPC deployments with SSO, audit logging, stricter retention controls, and custom model-endpoint support.
+- **GitHub OAuth:** minimum scopes; public repositories only in the MVP.
+- **Sessions:** signed, HTTP-only, secure cookie; CSRF protection on writes.
+- **Ownership:** every query filters by the signed-in user ID.
+- **Sandboxed clones:** repositories are cloned into temporary folders, never executed, and deleted after the job. Size/time caps apply.
+- **Model data:** code snippets go to the configured model provider (or local Ollama). Show a clear privacy notice; the demo uses only public repositories.
+- **Prompt safety:** repository text is untrusted data inside delimiters; model output never triggers actions; schemas validate output; claims must cite real evidence IDs.
+- **No keys in logs or browser:** the model key stays in server environment variables; never returned by the API.
+- **Future:** BYOK support is specified in `Implentations/BYOK-SPEC.md` but deferred (see Future Work).
 
 ---
 
-## Project Scope & Path to Production
+## Project Plan
 
-Trace Harbor is structured to be achievable as a **capstone/student engineering project** in roughly **3.5 months**, while maintaining a clean architectural path toward a production service. Because heavy coding is bounded by a limited-time Codex credit, the build-heavy MVP phase is scheduled early.
+Today: December 19, 2026. The time-limited coding credit ends January 11, 2027.
 
-### Phase 0: Product Definition and Research
+| Phase | Dates | Output |
+|---|---|---|
+| 0–1. Slim docs + technical spike | Dec 20 – Dec 31, 2026 | Updated docs; one-day spike: clone a small repo once, build map facts, run ColdCase pipeline with one free model, measure tokens and time |
+| 2. MVP vertical slice (credit window) | Jan 1 – Jan 11, 2027 | GitHub sign-in, add repo (URL or picker), job status polling, architecture map, case files, File View, Postgres persistence |
+| 3. Stabilize, test, evaluate | Jan 12 – Feb 15, 2027 | Tests, fixes, evaluation results, UX polish, optional free-tier deploy |
+| 4. Harden, report, demo | Feb 16 – Mar 15, 2027 | Hardening, final report, demo script with saved results, documented limitations |
 
-- **Goal:** Finalize the problem scope around structural blindness and historical amnesia.
-- **Deliverables:** Review of Understand-Anything and ColdCase, feature shortlist, chosen free-tier services, and success criteria including ColdCase verification pass rate.
+---
 
-### Phase 1: Documentation Pack and System Architecture
+## Future Work
 
-- **Goal:** Lock down the 3-tier design before implementation.
-- **Deliverables:** This README, architecture diagrams, data model, API contracts, job-queue design, model-provider design, and security/privacy notes.
+Designed or noted, but not built in the MVP:
 
-### Phase 2: MVP Build — Full Vertical Slice
-
-- **Goal:** Build the full vertical slice while the Codex credit is available: repository URL in, architecture map and case files out, shown in the dashboard.
-- **Deliverables:**
-  - Node.js REST API with GitHub OAuth and repository URL submission.
-  - Job queue and background workers running Understand-Anything and ColdCase in ephemeral sandboxed workspaces.
-  - Shared Model Service with provider abstraction, defaulting to free-tier hosted APIs.
-  - PostgreSQL persistence for users, repositories, jobs, architecture graphs, case files, evidence, and cached GitHub metadata, plus object storage for large snapshots.
-  - Next.js/React dashboard on Vercel with repository list, architecture graph view, onboarding guides, hotspot list, case files with evidence receipts, and the file view joining structural and historical data.
-
-### Phase 3: Stabilization, Evaluation, Incremental Updates, and Free-Tier Deployment
-
-- **Goal:** Make the vertical slice reliable within free-tier limits.
-- **Deliverables:** Stabilization and bug fixing; evaluation of ColdCase's verification pass rate on the chosen model; incremental updates via a GitHub App with `push` webhooks (with HMAC-SHA256 verification); token budgeting, caching, and queue retries/backoff tuning; deployment on free-tier hosting.
-
-### Phase 4: Hardening, Report, and Demo
-
-- **Goal:** Close out the project with documentation and a reliable demonstration.
-- **Deliverables:** Hardening and cleanup, final report, demo script and walkthrough, documented limitations, and design-only write-ups for future work.
-
-### Designed and Documented Only (Not Built)
-
-The following are planned to be designed and documented in this project, but not implemented:
-
-- Multi-tenant isolation
-- Autoscaling GPU nodes
-- RBAC (role-based access control)
-- Audit logging
+- Understand-Anything-style deep knowledge graph features (we build only the small map ourselves; the upstream Understand-Anything plugin is not a dependency).
+- GitHub App with `push` webhooks and incremental updates.
+- Private repositories with clear privacy notice.
+- Bring-your-own-key (BYOK) settings, encrypted credential storage, session-only keys. Spec: `Implentations/BYOK-SPEC.md` (deferred).
+- Live streaming (SSE) and pause/resume of jobs.
+- Vector search and "Ask about this repository" chat.
+- Impact check for a list of changed files.
+- Shareable read-only links, export to Markdown/PDF.
+- Multi-tenant hardening, teams, RBAC, audit logging, autoscaling.
 
 ---
 
 ## Acknowledgments
 
-Trace Harbor builds directly on the ideas and foundations of two upstream projects:
-
-- **Understand-Anything** — for codebase architecture mapping and developer onboarding workflows.
-- **ColdCase** — for evidence-backed historical analysis, hotspot detection, and claim verification.
+- **ColdCase** — my own earlier project, reused here as the history/evidence module.
+- **Understand-Anything** (MIT) — inspiration for the architecture map, guided onboarding, and graph view. Trace Harbor does not use its plugin or code.
