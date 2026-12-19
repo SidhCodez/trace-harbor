@@ -1,19 +1,21 @@
 # Trace Harbor: Bring-Your-Own-Key (BYOK) Specification
 
-|**Status**|Draft v0.1 (planning stage)|
+|**Status**|**DEFERRED — post-MVP** (design reference only; not part of the MVP build)|
 |**Audience**|Human maintainer and AI coding agents (Codex, OpenCode, Antigravity)|
 |**Scope**|How users supply, store, validate, use and delete their own LLM API keys|
-|**Depends on**|Shared Model Service, Job Queue and Workers, PostgreSQL schema, Auth (GitHub OAuth)|
+|**Depends on**|Model adapter, in-process job runner, PostgreSQL schema, Auth (GitHub OAuth)|
 
-> Read this whole file before writing code. Follow the **Requirements** and **Acceptance Criteria** literally. If something here conflicts with another document, stop and ask the maintainer instead of guessing.
+> **Deferred notice:** This feature is **not in the MVP** (see `DOCS/PRD.md` section 14). In the MVP, one server-side model configuration is used for all jobs: environment variables `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` (optional `LLM_MODEL_GUIDE`), through one OpenAI-compatible adapter (`DOCS/TRD.md` section 4). There is no BYOK settings UI, no encrypted credential storage, and no session-only keys. Keep this file only as a reference for a later BYOK feature.
+>
+> If this feature is built later, read this whole file before writing code and follow the **Requirements** and **Acceptance Criteria** literally. If something here conflicts with another document, stop and ask the maintainer instead of guessing.
 
 ---
 
 ## 1. Purpose and Context
 
-Trace Harbor is an open-source, planned codebase-understanding platform with two analysis modules (Understand-Anything for structure, ColdCase for history) inside a 3-tier architecture (Frontend, Backend, Database). Both modules call an LLM through the **Shared Model Service**.
+Trace Harbor is an open-source, planned codebase-understanding platform with two analysis modules (our own small architecture map module for structure, reused ColdCase for history) inside a 3-tier architecture (Frontend, Backend, Database). Both modules call an LLM through the model adapter.
 
-The project maintainer will **not** provide any shared LLM key. Every user supplies their own provider key. This removes shared-quota and cost problems, but the backend now holds other people's secrets, so key handling is a core security requirement.
+This deferred design assumes the maintainer does **not** provide any shared LLM key and every user supplies their own provider key. This removes shared-quota and cost problems, but the backend then holds other people's secrets, so key handling is a core security requirement. (The MVP instead uses one server-side env-configured model; see the deferred notice above.)
 
 ## 2. Goals and Non-Goals
 
