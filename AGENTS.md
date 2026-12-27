@@ -104,7 +104,7 @@ The engine stores its graph as an embedded file inside each analysed repository.
 | ENG-3 | If the contract is not enough for a screen, **propose a change upstream** (an issue or pull request following their rules), do not fork logic into the web app |
 | ENG-4 | Run the engine **as a subprocess with a timeout**, capture its output, and treat any failure as a failed job with a clear message |
 | ENG-5 | Never modify upstream code in this repository. Respect upstream's architectural invariants: the five-artifact contract, the `Endpoint` join node, and the confidence taxonomy |
-| ENG-6 | Keep Apache-2.0 compliance: retain `LICENSE` and `NOTICE`, state changes, show attribution in the app's About page and footer |
+| ENG-6 | Credit the upstream `forensic-deepdive` project in the app's About page and footer with a link. Do not add a root Apache-2.0 license or vendor upstream `LICENSE`/`NOTICE` files into this repository |
 | ENG-7 | Engine runs only in the worker, never in the web request path |
 
 ### 4.4 Suggested repository layout (illustration)
@@ -276,7 +276,7 @@ Rules: list endpoints are paginated; graph endpoints are **bounded** (default at
 - Approved hero headline: **"Understand any codebase in minutes."**
 - Feature cards: **Architecture Map**, **Verified History**, **Confidence Tiers**.
 - Use plain, calm language. No hype words. Always explain the three tags in a tooltip or legend: *Extracted: found directly in the code or git history. Inferred: worked out by a reliable rule. Ambiguous: more than one possibility, all shown.*
-- Footer and About: "Built on forensic-deepdive (Apache-2.0)" with a link.
+- Footer and About: "Built on forensic-deepdive" with a link.
 
 ---
 

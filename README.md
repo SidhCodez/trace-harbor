@@ -1,6 +1,6 @@
 # Trace Harbor
 
-A web platform layer for [forensic-deepdive](https://github.com/Dhevenddra/forensic-deepdive). The extraction and graph analysis engine is the upstream Apache-2.0 project by Dhevenddra. Our contribution is the FastAPI web platform and React interface. Upstream source is unchanged; its LICENSE and NOTICE are retained verbatim at the root.
+A web platform layer for [forensic-deepdive](https://github.com/Dhevenddra/forensic-deepdive). The extraction and graph analysis engine is the upstream project by Dhevenddra. Our contribution is the FastAPI web platform and React interface. Upstream source is unchanged.
 
 **Accepted milestones: M-1, M0, M1, M2, M3, M4, M5 and M6 (8 of 10).** The engine contract, foundations, local runner, stored read model, Landing, Status, Overview, Architecture Map, Hotpaths, Archaeology and Explorer are verified. AI Brief/Mental Model, exact-text copy and the generated-file bundle are also verified. Work proceeds one milestone at a time with one agent. See [milestone status](docs/MILESTONE_STATUS.md).
 

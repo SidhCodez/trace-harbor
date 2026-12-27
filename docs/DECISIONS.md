@@ -152,3 +152,8 @@
 - Map selection moved from recreated React Flow node objects into a selection context, and URL-state updates now use a stable callback through a ref. This stops closing the detail drawer from re-adopting node objects without measured dimensions (visibility hidden), which intermittently blocked focus restoration in CI. Existing keyboard/focus browser acceptance now passes repeatedly under the bundled Chromium build.
 - Add root `vercel.json` for the static Vite SPA (`apps/web/dist`) with SPA rewrites so the monorepo frontend can build on Vercel. It does not deploy the FastAPI worker/API or claim a public production deployment.
 - Local validation: contracts/lint/types/unit/build checks and the full offline production browser suite. Live GitHub OAuth remains pending user credentials.
+
+## 2026-12-27 — Remove the root Apache license
+
+- Per user request, removed the root `LICENSE` and `NOTICE` files and dropped the `(Apache-2.0)` label from the README, app shell, About page and browser acceptance wording. Upstream project attribution in the footer and About page remains with a link to `forensic-deepdive`.
+- Third-party font/chart/shadcn license files under `apps/web/public/licenses/` and dependency license metadata in the lockfile are unchanged. The runtime dependency on `forensic-deepdive==0.10.0` is unchanged.

@@ -66,6 +66,6 @@ export function AppShell() {
     </header>
     {logout.isError && <div className="page compact"><ErrorState error={logout.error} retry={() => logout.mutate()} /></div>}
     <main id="main" tabIndex={-1}><Outlet /></main>
-    <footer className="site-footer"><div><span className="footer-wordmark">Trace Harbor</span><p>Read the code. Keep the context.</p></div><div className="footer-links"><a href="https://github.com/Dhevenddra/forensic-deepdive" target="_blank" rel="noopener noreferrer">Built on forensic-deepdive (Apache-2.0) <ArrowUpRight size={14} aria-hidden="true" /></a><button className="motion-control" aria-pressed={motion.reduced} onClick={motion.toggle}><Minus size={14} aria-hidden="true" /> Reduce motion: {motion.preference ? 'on' : motion.reduced ? 'on (system)' : 'off'}</button></div></footer>
+    <footer className="site-footer"><div><span className="footer-wordmark">Trace Harbor</span><p>Read the code. Keep the context.</p></div><div className="footer-links"><a href="https://github.com/Dhevenddra/forensic-deepdive" target="_blank" rel="noopener noreferrer">Built on forensic-deepdive <ArrowUpRight size={14} aria-hidden="true" /></a><button className="motion-control" aria-pressed={motion.reduced} onClick={motion.toggle}><Minus size={14} aria-hidden="true" /> Reduce motion: {motion.preference ? 'on' : motion.reduced ? 'on (system)' : 'off'}</button></div></footer>
   </>
 }

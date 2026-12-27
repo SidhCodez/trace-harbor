@@ -26,4 +26,4 @@ Pinned 0.10.0 fixture: 2 supported files, 3 source definitions, 5 Symbol nodes (
 
 ## Invariants
 
-Retain the five-artifact contract, Endpoint join node, all three confidence tiers, zero-LLM extraction and Apache-2.0 attribution. This is an additive transport proposal, not replacement extraction logic.
+Retain the five-artifact contract, Endpoint join node, all three confidence tiers, zero-LLM extraction and upstream attribution. This is an additive transport proposal, not replacement extraction logic.
