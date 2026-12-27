@@ -20,3 +20,10 @@ coverage/
 
 # Local editor workspace data.
 /.obsidian/
+
+# Documentation markdown; keep root README, DESIGN, and fixture artifact test data.
+*.md
+!/README.md
+!/DESIGN.md
+!/fixtures/tiny/artifacts/*.md
+!/fixtures/hello-world/artifacts/*.md
