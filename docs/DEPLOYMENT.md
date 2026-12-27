@@ -29,6 +29,8 @@ Provision Node 24, Python 3.12, Git, Bubblewrap and the systemd user manager thr
 
 The production frontend policy permits inline styles needed by React Flow/charts, local scripts/fonts/workers and GitHub avatar images. No arbitrary scripts, embedding, objects or external font CDN are permitted. Validate the CSP with your final proxy and browser before launch.
 
+The repository root `vercel.json` builds only the static SPA from `apps/web/dist` with SPA rewrites. It does not deploy the FastAPI worker or provide an `/api` backend; a Vercel frontend requires a separate API host and same-origin proxy for OAuth and analysis requests.
+
 ## Database acceptance and operations
 
 The opt-in PostgreSQL test creates and removes a uniquely named test schema, exercises atomic publication/reanalysis rollback, owner isolation, restart persistence, process ownership and account deletion. Supply only a disposable test database:

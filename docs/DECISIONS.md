@@ -146,3 +146,9 @@
 - Consume OAuth state atomically, bound callback inputs, rotate sessions, validate provider identities and public-repository responses, restrict Host and add authenticated read limits/security headers. Provider tests are deterministic; live consent remains a distinct external acceptance step requiring the user's OAuth app credentials.
 - Preserve the Dala design and the 3D particle brain. Add per-route titles and account-dialog focus restoration. Production-browser testing exposed CSS minification merging a drawer's translate reset with its transform while the centering utility survived. Shared DialogContent now has an explicit placement so drawers never receive centering transforms.
 - Provide deployment examples and operational documentation without claiming a public deployment or TLS/CSP validation on an unprovisioned host. Any incomplete external acceptance is listed in M7_REPORT.md.
+
+## 2026-12-27 — Stabilize map focus and configure Vercel frontend build
+
+- Map selection moved from recreated React Flow node objects into a selection context, and URL-state updates now use a stable callback through a ref. This stops closing the detail drawer from re-adopting node objects without measured dimensions (visibility hidden), which intermittently blocked focus restoration in CI. Existing keyboard/focus browser acceptance now passes repeatedly under the bundled Chromium build.
+- Add root `vercel.json` for the static Vite SPA (`apps/web/dist`) with SPA rewrites so the monorepo frontend can build on Vercel. It does not deploy the FastAPI worker/API or claim a public production deployment.
+- Local validation: contracts/lint/types/unit/build checks and the full offline production browser suite. Live GitHub OAuth remains pending user credentials.

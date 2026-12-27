@@ -1,14 +1,16 @@
-import { memo, useRef, useState } from 'react'
+import { memo, useContext, useRef, useState } from 'react'
 import { BaseEdge, Handle, Position, getBezierPath, type Edge, type EdgeProps, type Node, type NodeProps } from '@xyflow/react'
 import type { GraphEdge, GraphNode } from '@trace-harbor/contracts'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { useMotion } from '@/components/layout/state'
+import { MapSelectionContext } from './selection'
 
 export type MapNode = Node<{ item: GraphNode; open: (id: string, trigger: HTMLButtonElement) => void }, 'repository'>
 export type MapEdge = Edge<{ item: GraphEdge }, 'confidence'>
 
-export const RepositoryNode = memo(function RepositoryNode({ data, selected }: NodeProps<MapNode>) {
+export const RepositoryNode = memo(function RepositoryNode({ id, data }: NodeProps<MapNode>) {
+  const selected = useContext(MapSelectionContext) === id
   const scope = useRef<HTMLButtonElement>(null)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router'
 import { Background, Controls, MiniMap, ReactFlow } from '@xyflow/react'
@@ -8,6 +8,7 @@ import { ConfidenceMixBar } from '@/components/confidence'
 import { useRepo, useMotion } from '@/components/layout/state'
 import { ConfidenceLegend, Drawer, EmptyState, ErrorState, Loading, PageHeading, Pagination, Relationships } from '@/components/layout/Shared'
 import { ConfidenceEdge, RepositoryNode, type MapEdge, type MapNode } from '@/components/graph/GraphElements'
+import { MapSelectionContext } from '@/components/graph/selection'
 import { layoutGraph } from '@/components/graph/layout'
 import '@xyflow/react/dist/style.css'
 
@@ -35,11 +36,15 @@ export default function ArchitectureMap() {
   const dependentsPage = pageNumber(params.get('dependentsPage'))
   const searchControl = useRef<HTMLInputElement>(null)
   const trigger = useRef<HTMLButtonElement | null>(null)
-  const update = useCallback((changes: Record<string, string>) => setParams(previous => {
+  // React Router replaces setSearchParams on every location change. Read it through
+  // a ref so callbacks in the graph node array keep a stable identity.
+  const setParamsRef = useRef(setParams)
+  useLayoutEffect(() => { setParamsRef.current = setParams }, [setParams])
+  const update = useCallback((changes: Record<string, string>) => setParamsRef.current(previous => {
     const next = new URLSearchParams(previous)
     for (const [key, value] of Object.entries(changes)) { if (value) next.set(key, value); else next.delete(key) }
     return next
-  }, { replace: true }), [setParams])
+  }, { replace: true }), [])
   const open = useCallback((id: string, element: HTMLButtonElement) => {
     trigger.current = element
     update({ node: id, importsPage: '', dependentsPage: '' })
@@ -68,9 +73,9 @@ export default function ArchitectureMap() {
   })
   const nodes = useMemo<MapNode[]>(() => (graph.data?.nodes || []).map(item => ({
     id: item.id, type: 'repository', data: { item, open }, position: positions.data?.[item.id] || { x: 0, y: 0 },
-    selected: selected === item.id, focusable: false,
+    focusable: false,
     hidden: Boolean(search && !`${item.name} ${item.path || ''}`.toLowerCase().includes(search.toLowerCase())),
-  })), [graph.data, positions.data, selected, open, search])
+  })), [graph.data, positions.data, open, search])
   const visibleIds = useMemo(() => new Set(nodes.filter(node => !node.hidden).map(node => node.id)), [nodes])
   const edges = useMemo<MapEdge[]>(() => (graph.data?.edges || [])
     .filter(item => visibleIds.has(item.source) && visibleIds.has(item.target) && (!hideAmbiguous || item.confidence !== 'AMBIGUOUS'))
@@ -109,10 +114,12 @@ export default function ArchitectureMap() {
       : positions.isError ? <ErrorState error={positions.error} retry={() => positions.refetch()} />
       : !positions.data ? <Loading label="Arranging the architecture map" />
       : <div className="map-canvas" role="region" aria-label="Repository architecture map">
-        <ReactFlow forceColorMode="dark" nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} fitView fitViewOptions={fitViewOptions} minZoom={0.12} maxZoom={2} nodesDraggable={false} nodesConnectable={false} edgesFocusable deleteKeyCode={null}>
-          <Background color="#9a9a9a" gap={24} /><Controls showInteractive={false} fitViewOptions={fitViewOptions} />
-          {nodes.length > 50 && <MiniMap pannable zoomable nodeColor="#8052ff" maskColor="rgba(0, 0, 0, 0.8)" />}
-        </ReactFlow>
+        <MapSelectionContext.Provider value={selected}>
+          <ReactFlow forceColorMode="dark" nodes={nodes} edges={edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes} fitView fitViewOptions={fitViewOptions} minZoom={0.12} maxZoom={2} nodesDraggable={false} nodesConnectable={false} edgesFocusable deleteKeyCode={null}>
+            <Background color="#9a9a9a" gap={24} /><Controls showInteractive={false} fitViewOptions={fitViewOptions} />
+            {nodes.length > 50 && <MiniMap pannable zoomable nodeColor="#8052ff" maskColor="rgba(0, 0, 0, 0.8)" />}
+          </ReactFlow>
+        </MapSelectionContext.Provider>
         <div className="map-canvas-legend"><ConfidenceLegend compact /></div>
         {visibleIds.size === 0 && <div className="map-empty-overlay" role="status">No nodes match “{search}”. <button className="text-action" onClick={() => update({ search: '' })}>Clear this search</button></div>}
       </div>}
