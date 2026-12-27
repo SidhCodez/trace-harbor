@@ -2,11 +2,11 @@
 
 A web platform layer for [forensic-deepdive](https://github.com/Dhevenddra/forensic-deepdive). The extraction and graph analysis engine is the upstream Apache-2.0 project by Dhevenddra. Our contribution is the FastAPI web platform and React interface. Upstream source is unchanged; its LICENSE and NOTICE are retained verbatim at the root.
 
-**Accepted milestones: M-1, M0, M1, M2, M3, M4 and M5 (7 of 10).** The engine contract, foundations, local runner, stored read model, Landing, Status, Overview, Architecture Map, Hotpaths, Archaeology and Explorer are verified. AI Brief implementation exists and still needs its own acceptance pass. Work proceeds one milestone at a time with one agent. See [milestone status](docs/MILESTONE_STATUS.md).
+**Accepted milestones: M-1, M0, M1, M2, M3, M4, M5 and M6 (8 of 10).** The engine contract, foundations, local runner, stored read model, Landing, Status, Overview, Architecture Map, Hotpaths, Archaeology and Explorer are verified. AI Brief/Mental Model, exact-text copy and the generated-file bundle are also verified. Work proceeds one milestone at a time with one agent. See [milestone status](docs/MILESTONE_STATUS.md).
 
-The current visual direction is the dark constellation reference in [DESIGN.md](DESIGN.md): black canvas, local Inter, violet actions and an original rotating 3D particle brain. See the [design migration report](docs/DESIGN_MIGRATION_REPORT.md). M4 and M5 preserve this design and the hero animation.
+The current visual direction is the dark constellation reference in [DESIGN.md](DESIGN.md): black canvas, local Inter, violet actions and an original rotating 3D particle brain. See the [design migration report](docs/DESIGN_MIGRATION_REPORT.md). M4 through M6 preserve this design and the hero animation.
 
-The platform lives on `main`. Completed milestones are committed individually after validation. The old static prelaunch is retired; earlier planning documents are retained under `docs/archive/pre-platform/` for historical context. The optional `forensic-deepdive/` checkout is a local reference only and is ignored by Git; runtime installation uses the exact published version in `apps/api/requirements.txt`.
+The platform lives on `main`. Completed milestones are committed individually after validation. The old static prelaunch and its planning archive have been removed; only the current platform documentation is retained. The optional `forensic-deepdive/` checkout is a local reference only and is ignored by Git; runtime installation uses the exact published version in `apps/api/requirements.txt`.
 
 Start the local app with Node 24, Python 3.12 and `uv` installed:
 
@@ -42,5 +42,6 @@ Node 24 and Python 3.12 are used in CI. npm's root lockfile is authoritative. In
 - [M3 browser acceptance and local handoff](docs/M3_REPORT.md)
 - [M4 Architecture Map acceptance and local handoff](docs/M4_REPORT.md)
 - [M5 evidence views and BrowserSkill verification](docs/M5_REPORT.md)
+- [M6 AI Brief and artifact delivery](docs/M6_REPORT.md)
 
-The worker uses the public CLI and the user-approved private MCP subprocess transport under SEC-6. Production isolation, parser prewarming, multi-process coordination, PostgreSQL and OAuth acceptance remain hardening work. The next milestone is M6: AI Brief and Mental Model acceptance. M5 was verified with BrowserSkill in Brave plus the offline CI checks; see its report for setup and evidence.
+The worker uses the public CLI and the user-approved private MCP subprocess transport under SEC-6. Production isolation, parser prewarming, multi-process coordination, PostgreSQL and OAuth acceptance remain hardening work. The next milestone is M7: hardening. M6 passed 109 backend tests, 47 frontend unit tests and 50 browser regressions, plus real HTTP archive-byte checks. BrowserSkill inspected the Brave UI, but its final download was canceled when the browser task was stopped; see [M6 report](docs/M6_REPORT.md) for the exact scope and limitations.

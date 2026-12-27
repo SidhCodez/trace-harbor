@@ -1,21 +1,20 @@
 """Session-scoped web API. Engine execution belongs exclusively to Jobs."""
 
-import io
 import json
 import secrets
-import zipfile
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import Any, Literal, TypedDict
 
 from fastapi import FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, RedirectResponse, StreamingResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from pydantic import BaseModel, ConfigDict, StrictStr
 from sqlalchemy import delete, func, select
 from starlette.exceptions import HTTPException
 from starlette.middleware.gzip import GZipMiddleware
 
+from .artifacts import bundle_manifest, bundle_zip
 from .auth import STATE_COOKIE, Auth, digest
 from .body_limit import BodyLimitMiddleware
 from .config import Settings
@@ -418,28 +417,19 @@ def create_app(settings: Settings | None = None, analyze: Analysis | None = None
     def file(request: Request, repo_id: str, path: str = "") -> Response:
         return cached(request, file_detail(snapshot(request, repo_id), path))
 
+    @application.get("/repo/{repo_id}/artifacts")
+    def artifact_bundle(request: Request, repo_id: str) -> Response:
+        return cached(request, bundle_manifest(snapshot(request, repo_id)))
+
     @application.get("/repo/{repo_id}/artifacts.zip")
     def artifacts_zip(request: Request, repo_id: str) -> Response:
-        data = snapshot(request, repo_id)
-        stream = io.BytesIO()
-        with zipfile.ZipFile(stream, "w", zipfile.ZIP_DEFLATED) as archive:
-            for artifact in data["artifacts"]:
-                # Only known contract names; no repository-controlled output paths.
-                if artifact["name"] in {
-                    "MAP",
-                    "HOTPATHS",
-                    "ARCHAEOLOGY",
-                    "MENTAL_MODEL",
-                    "AGENT_BRIEF",
-                    "ARCHITECTURE",
-                }:
-                    archive.writestr(artifact["name"] + ".md", artifact["markdown"])
-        stream.seek(0)
-        return StreamingResponse(
-            stream,
+        return Response(
+            bundle_zip(snapshot(request, repo_id)),
             media_type="application/zip",
             headers={
                 "Content-Disposition": 'attachment; filename="trace-harbor-artifacts.zip"',
+                "Cache-Control": "private, no-store",
+                "X-Content-Type-Options": "nosniff",
             },
         )
 

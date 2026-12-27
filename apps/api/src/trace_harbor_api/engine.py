@@ -19,9 +19,9 @@ from typing import Any
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
+from .artifacts import ARTIFACT_NAMES, capture_shims, existing_shims
 from .config import ROOT
 from .snapshot import (
-    ARTIFACT_NAMES,
     REQUIRED_ARTIFACTS,
     TAGS,
     build_snapshot,
@@ -251,7 +251,10 @@ def forensic_command() -> str:
 
 
 async def export_snapshot(
-    repo_path: Path, metadata: dict[str, Any], inventory: list[str]
+    repo_path: Path,
+    metadata: dict[str, Any],
+    inventory: list[str],
+    shim_export: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Use only the discoverable public query/archaeology tools on a private stdio pipe."""
     command = forensic_command()
@@ -388,6 +391,7 @@ async def export_snapshot(
         repo=metadata,
         inventory=inventory,
         artifacts=artifacts,
+        shim_export=shim_export,
         confidence=confidence,
         warnings=notes,
         source_stats={
@@ -452,6 +456,7 @@ async def analyze_repository(
                 truncated = (
                     await run_command([git, "rev-parse", "--is-shallow-repository"], cwd=repo_path)
                 ).decode().strip() == "true"
+                prior_shims = existing_shims(repo_path)
                 await progress("extract")
                 await run_command(
                     [forensic_command(), "extract", str(repo_path), "--workers", "1"],
@@ -465,7 +470,7 @@ async def analyze_repository(
                         "MISSING_GRAPH", "The engine did not produce a valid graph file."
                     )
                 await progress("export")
-                metadata = {
+                metadata: dict[str, Any] = {
                     "id": "",
                     "url": url,
                     "owner": owner,
@@ -479,7 +484,15 @@ async def analyze_repository(
                     "historyTruncated": truncated,
                     "historyLimitKind": "clone_depth",
                 }
-                return await export_snapshot(repo_path, metadata, inventory)
+                try:
+                    shims = capture_shims(
+                        repo_path, prior_shims, metadata["analyzedAt"], ENGINE_VERSION
+                    )
+                except (ValueError, OSError) as exc:
+                    raise EngineError(
+                        "SHIM_EXPORT_FAILED", "Generated editor files could not be stored safely."
+                    ) from exc
+                return await export_snapshot(repo_path, metadata, inventory, shims)
         except TimeoutError as exc:
             raise EngineError("TIMEOUT", "Analysis exceeded the ten-minute total limit.") from exc
         except EngineError:

@@ -541,3 +541,18 @@ tbody tr + tr { border: 0; }
   .pagination { flex-wrap: wrap; padding: 18px 0; }
   .ownership-list .split { flex-wrap: wrap; }
 }
+
+/* M6: document hierarchy and functional scrolling on the void canvas. */
+.artifact-document { overflow-wrap: anywhere; min-width: 0; }
+.artifact-document .artifact-title { font-size: 32px; margin: 0 0 30px; }
+.artifact-document .artifact-section { font-size: 24px; margin: 36px 0 18px; }
+.artifact-document .confidence-badge { vertical-align: middle; font-style: normal; }
+.artifact-table-scroll { max-width: 100%; overflow: auto; margin: 24px 0; }
+.artifact-table-scroll table { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 15px; line-height: 1.5; }
+.artifact-table-scroll th, .artifact-table-scroll td { padding: 12px 18px; text-align: start; vertical-align: top; }
+.artifact-table-scroll th { font-weight: 600; color: var(--color-silver-mist); }
+.artifact-meta code, .bundle-contents code { overflow-wrap: anywhere; }
+.bundle-contents { font-size: 14px; margin: 18px 0; }
+.bundle-contents summary { cursor: pointer; color: var(--color-silver-mist); }
+.bundle-contents ul { margin: 18px 0; line-height: 1.8; }
+.copy-fallback textarea { width: 100%; min-width: 0; }

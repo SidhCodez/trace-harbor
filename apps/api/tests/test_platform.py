@@ -160,8 +160,8 @@ def test_fixture_routes_contracts_and_cross_user_access(tmp_path: Path) -> None:
         contract("Artifact", brief)
         downloaded = owner.get(f"/repo/{repo_id}/artifacts.zip")
         with zipfile.ZipFile(io.BytesIO(downloaded.content)) as archive:
-            assert archive.read("AGENT_BRIEF.md").decode() == brief["markdown"]
-            assert len(archive.namelist()) == 6
+            assert archive.read("docs/codebase/AGENT_BRIEF.md").decode() == brief["markdown"]
+            assert len(archive.namelist()) == 17
         stranger = TestClient(application)
         login(stranger)
         for suffix in [
@@ -170,6 +170,7 @@ def test_fixture_routes_contracts_and_cross_user_access(tmp_path: Path) -> None:
             "archaeology",
             "files",
             "artifacts.zip",
+            "artifacts",
             "artifacts/AGENT_BRIEF",
         ]:
             assert stranger.get(f"/repo/{repo_id}/{suffix}").status_code == 404

@@ -51,6 +51,9 @@
       "items": {
         "type": "string"
       }
+    },
+    "shimExport": {
+      "$ref": "#/$defs/ShimExport"
     }
   },
   "required": [
@@ -1511,6 +1514,157 @@
       },
       "required": [
         "repoId"
+      ]
+    },
+    "ShimPath": {
+      "type": "string",
+      "enum": [
+        "CLAUDE.md",
+        "AGENTS.md",
+        ".cursor/rules/codebase.mdc",
+        ".continue/rules/codebase.md",
+        ".claude/skills/codebase-exploring/SKILL.md",
+        ".claude/skills/codebase-debugging/SKILL.md",
+        ".claude/skills/codebase-impact-analysis/SKILL.md",
+        ".claude/skills/codebase-refactoring/SKILL.md",
+        ".claude/skills/codebase-onboarding/SKILL.md",
+        ".claude-plugin/plugin.json"
+      ]
+    },
+    "GeneratedShim": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/ShimPath"
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 65536
+        }
+      },
+      "required": [
+        "path",
+        "content"
+      ]
+    },
+    "ShimExport": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "files": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GeneratedShim"
+          },
+          "maxItems": 10
+        },
+        "skippedExisting": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShimPath"
+          },
+          "uniqueItems": true
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShimPath"
+          },
+          "uniqueItems": true
+        },
+        "capturedAt": {
+          "type": "string"
+        },
+        "engineVersion": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string",
+          "enum": [
+            "worker",
+            "fixture_probe"
+          ]
+        }
+      },
+      "required": [
+        "files",
+        "skippedExisting",
+        "missing",
+        "capturedAt",
+        "engineVersion",
+        "source"
+      ]
+    },
+    "ArtifactBundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "artifactNames": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "shimPaths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShimPath"
+          }
+        },
+        "shimStatus": {
+          "type": "string",
+          "enum": [
+            "captured",
+            "not_captured"
+          ]
+        },
+        "skippedExistingPaths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShimPath"
+          }
+        },
+        "missingShimPaths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ShimPath"
+          }
+        },
+        "engineVersion": {
+          "type": "string"
+        },
+        "analyzedCommit": {
+          "type": "string"
+        },
+        "shimCapturedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shimSource": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "worker",
+            "fixture_probe",
+            null
+          ]
+        }
+      },
+      "required": [
+        "artifactNames",
+        "shimPaths",
+        "shimStatus",
+        "skippedExistingPaths",
+        "missingShimPaths",
+        "engineVersion",
+        "analyzedCommit",
+        "shimCapturedAt",
+        "shimSource"
       ]
     }
   }

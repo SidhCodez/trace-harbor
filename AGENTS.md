@@ -206,6 +206,7 @@ All responses are JSON. All routes except sign-in require a session (D6). Errors
 | GET | `/repo/{id}/archaeology` | Churn, authors, bus factor, co-change clusters, recent commits | 6 |
 | GET | `/repo/{id}/files` | File tree (lazy loaded) | 7 |
 | GET | `/repo/{id}/file?path=...` | One file: symbols, imports, dependents, history | 7 |
+| GET | `/repo/{id}/artifacts` | Stored bundle manifest: reports, newly generated shims, capture provenance and omissions | 8 |
 | GET | `/repo/{id}/artifacts/{name}` | Markdown artifact text with metadata | 8 |
 | GET | `/repo/{id}/artifacts.zip` | Download all artifacts and shims | 8 |
 | DELETE | `/repo/{id}` | Delete a repository and all its stored results | 3 (settings) |

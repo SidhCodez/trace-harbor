@@ -71,7 +71,7 @@ def main() -> None:
         for path in sorted((evidence / 'artifacts').glob('*.md')):
             artifact = validate('Artifact', owner.request(base + '/artifacts/' + path.stem))
             assert artifact['markdown'].encode() == path.read_bytes()
-            assert archive.read(path.name) == path.read_bytes()
+            assert archive.read("docs/codebase/" + path.name) == path.read_bytes()
             assert artifact['timestampSource'] == 'fixture_capture_day'
             assert artifact['generatedAt'] == metadata['capturedAt']
             assert artifact['analyzedCommit'] == summary['repo']['analyzedCommit']

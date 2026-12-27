@@ -1,6 +1,17 @@
 /* Generated from packages/contracts/schema.json. Run npm run contracts:generate. */
 
 export type ConfidenceTag = "EXTRACTED" | "INFERRED" | "AMBIGUOUS";
+export type ShimPath =
+  | "CLAUDE.md"
+  | "AGENTS.md"
+  | ".cursor/rules/codebase.mdc"
+  | ".continue/rules/codebase.md"
+  | ".claude/skills/codebase-exploring/SKILL.md"
+  | ".claude/skills/codebase-debugging/SKILL.md"
+  | ".claude/skills/codebase-impact-analysis/SKILL.md"
+  | ".claude/skills/codebase-refactoring/SKILL.md"
+  | ".claude/skills/codebase-onboarding/SKILL.md"
+  | ".claude-plugin/plugin.json";
 
 export interface RepositorySnapshot {
   repo: Repo;
@@ -13,6 +24,7 @@ export interface RepositorySnapshot {
   files: FileDetail[];
   artifacts: Artifact[];
   warnings: string[];
+  shimExport?: ShimExport;
 }
 export interface Repo {
   id: string;
@@ -174,6 +186,62 @@ export interface Artifact {
   timestampSource?: "wrapper_capture" | "fixture_capture_day";
   analyzedCommit?: string;
 }
+export interface ShimExport {
+  /**
+   * @maxItems 10
+   */
+  files:
+    | []
+    | [GeneratedShim]
+    | [GeneratedShim, GeneratedShim]
+    | [GeneratedShim, GeneratedShim, GeneratedShim]
+    | [GeneratedShim, GeneratedShim, GeneratedShim, GeneratedShim]
+    | [GeneratedShim, GeneratedShim, GeneratedShim, GeneratedShim, GeneratedShim]
+    | [GeneratedShim, GeneratedShim, GeneratedShim, GeneratedShim, GeneratedShim, GeneratedShim]
+    | [GeneratedShim, GeneratedShim, GeneratedShim, GeneratedShim, GeneratedShim, GeneratedShim, GeneratedShim]
+    | [
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim
+      ]
+    | [
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim
+      ]
+    | [
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim,
+        GeneratedShim
+      ];
+  skippedExisting: ShimPath[];
+  missing: ShimPath[];
+  capturedAt: string;
+  engineVersion: string;
+  source: "worker" | "fixture_probe";
+}
+export interface GeneratedShim {
+  path: ShimPath;
+  content: string;
+}
 export interface User {
   id: string;
   login: string;
@@ -333,4 +401,15 @@ export interface OkResponse {
 }
 export interface DemoResponse {
   repoId: string;
+}
+export interface ArtifactBundle {
+  artifactNames: string[];
+  shimPaths: ShimPath[];
+  shimStatus: "captured" | "not_captured";
+  skippedExistingPaths: ShimPath[];
+  missingShimPaths: ShimPath[];
+  engineVersion: string;
+  analyzedCommit: string;
+  shimCapturedAt: string | null;
+  shimSource: "worker" | "fixture_probe" | null;
 }

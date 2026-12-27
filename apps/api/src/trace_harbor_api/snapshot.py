@@ -9,10 +9,11 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
+from .artifacts import ARTIFACT_NAMES, MAX_SHIM_BYTES, SHIM_PATHS
+
 TAGS = ("EXTRACTED", "INFERRED", "AMBIGUOUS")
 CODE_KINDS = {"File", "Symbol", "Module", "Endpoint", "DbTable"}
 EMAIL = re.compile(r"\b[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+\b")
-ARTIFACT_NAMES = ("MAP", "HOTPATHS", "ARCHAEOLOGY", "MENTAL_MODEL", "AGENT_BRIEF", "ARCHITECTURE")
 REQUIRED_ARTIFACTS = frozenset(ARTIFACT_NAMES[:5])
 
 
@@ -132,6 +133,7 @@ def build_snapshot(
     repo: dict[str, Any],
     inventory: list[str],
     artifacts: list[dict[str, Any]],
+    shim_export: dict[str, Any] | None = None,
     confidence: dict[str, int] | None = None,
     warnings: list[str] | None = None,
     source_stats: dict[str, Any] | None = None,
@@ -324,6 +326,12 @@ def build_snapshot(
         if markdown != artifact["markdown"]:
             notes.append("Emails or unsafe control characters were removed from stored artifacts.")
         projected_artifacts.append({**artifact, "markdown": markdown})
+    projected_shims = None
+    if shim_export is not None:
+        shim_files = [{**f, "content": safe_text(f["content"])} for f in shim_export["files"]]
+        if shim_files != shim_export["files"]:
+            notes.append("Emails or unsafe control characters were removed from stored shims.")
+        projected_shims = {**shim_export, "files": shim_files}
     churn = [
         {"path": f["path"], "commits": f["history"]["totalCommits"]}
         for f in files
@@ -339,6 +347,7 @@ def build_snapshot(
         "hotpaths": hotpaths,
         "files": files,
         "artifacts": projected_artifacts,
+        **({"shimExport": projected_shims} if projected_shims is not None else {}),
         "warnings": list(dict.fromkeys(notes)),
         "archaeology": {
             "available": stats["commits"] > 0,
@@ -385,6 +394,23 @@ def validate_snapshot(snapshot: dict[str, Any]) -> None:
         commit = snapshot["repo"]["analyzedCommit"]
         if artifact.get("analyzedCommit", commit) != commit:
             raise ValueError("Artifact commit does not match its snapshot")
+    if export := snapshot.get("shimExport"):
+        captured = unique(export["files"], "path")
+        skipped, missing = set(export["skippedExisting"]), set(export["missing"])
+        if (
+            captured | skipped | missing != set(SHIM_PATHS)
+            or captured & skipped
+            or captured & missing
+            or skipped & missing
+        ):
+            raise ValueError("Generated shim inventory is inconsistent")
+        if export["engineVersion"] != snapshot["repo"]["engineVersion"]:
+            raise ValueError("Shim engine version does not match its snapshot")
+        if any(
+            not f["content"].strip() or len(f["content"].encode()) > MAX_SHIM_BYTES
+            for f in export["files"]
+        ):
+            raise ValueError("Generated shim content is empty or exceeds the storage limit")
     edge_counts = zero_counts()
     for edge in snapshot["edges"]:
         if edge["source"] not in node_ids or edge["target"] not in node_ids:
@@ -464,6 +490,14 @@ def load_fixture_snapshot() -> dict[str, Any]:
         histories={"src/helpers.py": archaeology},
         inventory=["src/helpers.py", "src/main.py", "notes.xyz"],
         artifacts=artifacts,
+        shim_export={
+            "files": json.loads((root / "shims.json").read_text()),
+            "skippedExisting": [],
+            "missing": [],
+            "capturedAt": "2026-12-27",
+            "engineVersion": "0.10.0",
+            "source": "fixture_probe",
+        },
         repo={
             "id": "",
             "url": "",

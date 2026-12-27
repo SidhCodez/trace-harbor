@@ -14,9 +14,9 @@ export class ApiError extends Error {
 }
 
 /** Same-origin API access; development Vite proxies /api to the loopback worker host. */
-export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+async function request(path: string, options: RequestInit = {}, accept = 'application/json'): Promise<Response> {
   const headers = new Headers(options.headers)
-  headers.set('Accept', 'application/json')
+  headers.set('Accept', accept)
   if (options.method && options.method.toUpperCase() !== 'GET') headers.set('Content-Type', 'application/json')
   let response: Response
   try {
@@ -33,5 +33,17 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
     } catch { /* Proxies may return HTML; never render their body as an error. */ }
     throw new ApiError(response.status, detail.code, detail.message, detail.hint)
   }
-  return await response.json() as T
+  return response
+}
+
+export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
+  return await (await request(path, options)).json() as T
+}
+
+export async function artifactArchive(path: string, signal: AbortSignal): Promise<Blob> {
+  const response = await request(path, { signal }, 'application/zip')
+  if (response.headers.get('Content-Type')?.split(';')[0] !== 'application/zip') {
+    throw new ApiError(502, 'INVALID_ARCHIVE', 'The server did not return an artifact archive.', 'Please try again.')
+  }
+  return response.blob()
 }

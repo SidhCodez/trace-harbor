@@ -10,3 +10,5 @@ Captured 2026-12-27 from forensic-deepdive 0.10.0 using only CLI/MCP public cont
 - `tiny/metadata.json`: observed counts and graph metadata. Binary graph was inspected through public tools, not committed because it stores author identity. No private database adapter is used.
 
 Unit tests use only these saved files, without network, engine invocation, or live clone. This fixture does not cover every supported parser, ambiguous resolution, protocols, repository limits, or changed-input convergence. Crafted UI counts test all confidence states separately.
+
+M6 adds `tiny/shims.json`: ten actual UTF-8 editor files captured through `forensic extract <temporary tiny repo> --workers 1` using 0.10.0 on 2026-12-27. The probe uses the same tiny source files in a separately initialized one-commit repo; it does not replace the earlier three-commit report/graph evidence. Shim metadata and the UI explicitly label `fixture_probe`. JSON stores file paths/content as inert fixture data; these are not instructions to run, install or adopt in this workspace. No binary graph, parser downloads or transient cache files are committed.
