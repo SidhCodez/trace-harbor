@@ -1,0 +1,193 @@
+{
+  "file_1ba52bbd54b0d0cfad2be0af": {
+    "node": {
+      "id": "file_1ba52bbd54b0d0cfad2be0af",
+      "kind": "File",
+      "name": "src/helpers.py",
+      "path": "src/helpers.py",
+      "language": "python",
+      "centrality": null,
+      "symbolKind": null,
+      "lineStart": null,
+      "lineEnd": null
+    },
+    "imports": [],
+    "dependents": [],
+    "importsTotal": 0,
+    "dependentsTotal": 0,
+    "importsPage": 1,
+    "dependentsPage": 1,
+    "pageSize": 40,
+    "confidence": {
+      "EXTRACTED": 3,
+      "INFERRED": 1,
+      "AMBIGUOUS": 0
+    }
+  },
+  "file_2e5ad92c43aa96cc3a9cef6c": {
+    "node": {
+      "id": "file_2e5ad92c43aa96cc3a9cef6c",
+      "kind": "File",
+      "name": "src/main.py",
+      "path": "src/main.py",
+      "language": "python",
+      "centrality": null,
+      "symbolKind": null,
+      "lineStart": null,
+      "lineEnd": null
+    },
+    "imports": [],
+    "dependents": [],
+    "importsTotal": 0,
+    "dependentsTotal": 0,
+    "importsPage": 1,
+    "dependentsPage": 1,
+    "pageSize": 40,
+    "confidence": {
+      "EXTRACTED": 2,
+      "INFERRED": 1,
+      "AMBIGUOUS": 0
+    }
+  },
+  "symbol_65dcbb60d27e33e75014a00f": {
+    "node": {
+      "id": "symbol_65dcbb60d27e33e75014a00f",
+      "kind": "Symbol",
+      "name": "src/helpers.py::<module>",
+      "path": "src/helpers.py",
+      "language": null,
+      "centrality": null,
+      "symbolKind": "module",
+      "lineStart": 0,
+      "lineEnd": 0
+    },
+    "imports": [],
+    "dependents": [],
+    "importsTotal": 0,
+    "dependentsTotal": 0,
+    "importsPage": 1,
+    "dependentsPage": 1,
+    "pageSize": 40,
+    "confidence": {
+      "EXTRACTED": 1,
+      "INFERRED": 0,
+      "AMBIGUOUS": 0
+    }
+  },
+  "symbol_68b152b65b0e2708999ef114": {
+    "node": {
+      "id": "symbol_68b152b65b0e2708999ef114",
+      "kind": "Symbol",
+      "name": "src/helpers.py::greet",
+      "path": "src/helpers.py",
+      "language": null,
+      "centrality": null,
+      "symbolKind": "function",
+      "lineStart": 0,
+      "lineEnd": 0
+    },
+    "imports": [],
+    "dependents": [
+      {
+        "nodeId": "symbol_f9b0923bae32ecf73492df11",
+        "name": "src/main.py::main",
+        "path": "src/main.py",
+        "kind": "CALLS",
+        "confidence": "EXTRACTED"
+      }
+    ],
+    "importsTotal": 0,
+    "dependentsTotal": 1,
+    "importsPage": 1,
+    "dependentsPage": 1,
+    "pageSize": 40,
+    "confidence": {
+      "EXTRACTED": 2,
+      "INFERRED": 0,
+      "AMBIGUOUS": 0
+    }
+  },
+  "symbol_80a401ec588c5effbe4f9e49": {
+    "node": {
+      "id": "symbol_80a401ec588c5effbe4f9e49",
+      "kind": "Symbol",
+      "name": "src/helpers.py::unused",
+      "path": "src/helpers.py",
+      "language": null,
+      "centrality": null,
+      "symbolKind": "function",
+      "lineStart": 3,
+      "lineEnd": 3
+    },
+    "imports": [],
+    "dependents": [],
+    "importsTotal": 0,
+    "dependentsTotal": 0,
+    "importsPage": 1,
+    "dependentsPage": 1,
+    "pageSize": 40,
+    "confidence": {
+      "EXTRACTED": 1,
+      "INFERRED": 0,
+      "AMBIGUOUS": 0
+    }
+  },
+  "symbol_e909a4b9dd205e5be70aa434": {
+    "node": {
+      "id": "symbol_e909a4b9dd205e5be70aa434",
+      "kind": "Symbol",
+      "name": "src/main.py::<module>",
+      "path": "src/main.py",
+      "language": null,
+      "centrality": null,
+      "symbolKind": "module",
+      "lineStart": 0,
+      "lineEnd": 0
+    },
+    "imports": [],
+    "dependents": [],
+    "importsTotal": 0,
+    "dependentsTotal": 0,
+    "importsPage": 1,
+    "dependentsPage": 1,
+    "pageSize": 40,
+    "confidence": {
+      "EXTRACTED": 1,
+      "INFERRED": 0,
+      "AMBIGUOUS": 0
+    }
+  },
+  "symbol_f9b0923bae32ecf73492df11": {
+    "node": {
+      "id": "symbol_f9b0923bae32ecf73492df11",
+      "kind": "Symbol",
+      "name": "src/main.py::main",
+      "path": "src/main.py",
+      "language": null,
+      "centrality": null,
+      "symbolKind": "function",
+      "lineStart": 2,
+      "lineEnd": 2
+    },
+    "imports": [
+      {
+        "nodeId": "symbol_68b152b65b0e2708999ef114",
+        "name": "src/helpers.py::greet",
+        "path": "src/helpers.py",
+        "kind": "CALLS",
+        "confidence": "EXTRACTED"
+      }
+    ],
+    "dependents": [],
+    "importsTotal": 1,
+    "dependentsTotal": 0,
+    "importsPage": 1,
+    "dependentsPage": 1,
+    "pageSize": 40,
+    "confidence": {
+      "EXTRACTED": 2,
+      "INFERRED": 0,
+      "AMBIGUOUS": 0
+    }
+  }
+}

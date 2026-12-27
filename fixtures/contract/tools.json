@@ -1,0 +1,387 @@
+{
+  "meta": null,
+  "nextCursor": null,
+  "tools": [
+    {
+      "name": "impact_tool",
+      "title": null,
+      "description": "Blast-radius analysis for a symbol. Walks CALLS edges in the\n        given direction (upstream=callers, downstream=callees) up to\n        ``depth`` hops. Returns depth-bucketed lists with confidence\n        labels. Use to answer \"what breaks if I change X?\".",
+      "inputSchema": {
+        "properties": {
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "depth": {
+            "default": 3,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "direction": {
+            "default": "upstream",
+            "title": "Direction",
+            "type": "string"
+          },
+          "min_confidence": {
+            "default": "INFERRED",
+            "title": "Min Confidence",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "title": "impact_toolArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "impact_toolDictOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    },
+    {
+      "name": "context_tool",
+      "title": null,
+      "description": "One-call 360° view of a symbol: definition + callers + callees\n        + members + siblings + extends/implements + recent commits +\n        dominant author. Use to answer \"what does X do and who owns it?\".",
+      "inputSchema": {
+        "properties": {
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "title": "context_toolArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "context_toolDictOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    },
+    {
+      "name": "archaeology_tool",
+      "title": null,
+      "description": "Git-history view of a file (or a symbol's enclosing file):\n        churn, top authors with share, co-change cluster, defect\n        proximity, bus factor, recent commits. Use to answer \"who owns\n        this and how risky is it?\".",
+      "inputSchema": {
+        "properties": {
+          "file_or_symbol": {
+            "title": "File Or Symbol",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file_or_symbol"
+        ],
+        "title": "archaeology_toolArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "archaeology_toolDictOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    },
+    {
+      "name": "flow_tool",
+      "title": null,
+      "description": "DFS over CALLS edges from any symbol matching ``entry_point``\n        up to ``max_depth`` hops. Returns execution-path traces. Use\n        to answer \"trace what happens when X is invoked\".",
+      "inputSchema": {
+        "properties": {
+          "entry_point": {
+            "title": "Entry Point",
+            "type": "string"
+          },
+          "max_depth": {
+            "default": 10,
+            "title": "Max Depth",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "entry_point"
+        ],
+        "title": "flow_toolArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "flow_toolDictOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    },
+    {
+      "name": "query_tool",
+      "title": null,
+      "description": "Run a raw Cypher query against the LadybugDB graph, OR pass\n        ``natural_language`` for a hybrid search (lexical BM25 + structural\n        graph signal + opt-in offline semantic, fused by RRF and shaped to\n        rank implementations above tests). Results carry provenance +\n        confidence; ``retrievers_active``/``degraded`` report which tiers ran.\n        Set ``semantic=True`` to add the ONNX tier (needs the ``[semantic]``\n        extra). Use Cypher for precise queries; natural_language for\n        discovery.",
+      "inputSchema": {
+        "properties": {
+          "cypher": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Cypher"
+          },
+          "natural_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Natural Language"
+          },
+          "semantic": {
+            "default": false,
+            "title": "Semantic",
+            "type": "boolean"
+          }
+        },
+        "title": "query_toolArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "query_toolDictOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    },
+    {
+      "name": "record_insight_tool",
+      "title": null,
+      "description": "Persist one durable learning about this codebase (DEC-019).\n        Use after verifying a hypothesis, fixing a bug, or noticing a\n        cross-session pattern. ``verified_by`` must be one of: \"human\",\n        \"static\", \"test\", \"ai\". Surfaces back via context() and\n        recall_insights() on future sessions.",
+      "inputSchema": {
+        "properties": {
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "claim": {
+            "title": "Claim",
+            "type": "string"
+          },
+          "evidence": {
+            "title": "Evidence",
+            "type": "string"
+          },
+          "verified_by": {
+            "default": "ai",
+            "title": "Verified By",
+            "type": "string"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Session Id"
+          }
+        },
+        "required": [
+          "symbol",
+          "claim",
+          "evidence"
+        ],
+        "title": "record_insight_toolArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "record_insight_toolDictOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    },
+    {
+      "name": "recall_insights_tool",
+      "title": null,
+      "description": "Return prior learnings about *symbol* recorded via\n        record_insight (DEC-019). Newest first, capped at ``limit``.\n        ``since`` (ISO timestamp) filters to insights at or after that\n        time. Use when starting work on a symbol to surface what past\n        sessions learned.",
+      "inputSchema": {
+        "properties": {
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "since": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Since"
+          },
+          "limit": {
+            "default": 50,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "title": "recall_insights_toolArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "recall_insights_toolDictOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    },
+    {
+      "name": "visualize_tool",
+      "title": null,
+      "description": "Render a bounded Mermaid diagram of the graph around ``target`` (a\n        symbol or file), or ``central=True`` for the top-``max_nodes`` symbols.\n        Returns a fenced ```mermaid block. Edge dash style encodes confidence\n        (solid=EXTRACTED, dashed=INFERRED, dotted=AMBIGUOUS). Use to answer\n        \"show me a diagram of X / how does X connect\".",
+      "inputSchema": {
+        "properties": {
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Target"
+          },
+          "format": {
+            "default": "mermaid",
+            "title": "Format",
+            "type": "string"
+          },
+          "diagram": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Diagram"
+          },
+          "depth": {
+            "default": 2,
+            "title": "Depth",
+            "type": "integer"
+          },
+          "max_nodes": {
+            "default": 40,
+            "title": "Max Nodes",
+            "type": "integer"
+          },
+          "direction": {
+            "default": "both",
+            "title": "Direction",
+            "type": "string"
+          },
+          "central": {
+            "default": false,
+            "title": "Central",
+            "type": "boolean"
+          }
+        },
+        "title": "visualize_toolArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "visualize_toolDictOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    },
+    {
+      "name": "trace_tool",
+      "title": null,
+      "description": "Trace one cross-stack feature slice across the `Endpoint` join node\n        (DEC-043). ``downstream`` from a frontend/client symbol walks\n        CALLS_ENDPOINT → Endpoint → HANDLES → handler → CALLS tail; ``upstream``\n        from a route handler answers \"who calls this endpoint\". Endpoints with no\n        located handler are surfaced honestly (handler=null). Use to answer \"what\n        backend does this component hit?\" or \"who calls this route?\".",
+      "inputSchema": {
+        "properties": {
+          "symbol": {
+            "title": "Symbol",
+            "type": "string"
+          },
+          "direction": {
+            "default": "downstream",
+            "title": "Direction",
+            "type": "string"
+          },
+          "max_depth": {
+            "default": 10,
+            "title": "Max Depth",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "symbol"
+        ],
+        "title": "trace_toolArguments",
+        "type": "object"
+      },
+      "outputSchema": {
+        "additionalProperties": true,
+        "title": "trace_toolDictOutput",
+        "type": "object"
+      },
+      "icons": null,
+      "annotations": null,
+      "meta": null,
+      "execution": null
+    }
+  ]
+}

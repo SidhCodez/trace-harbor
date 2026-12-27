@@ -1,0 +1,1517 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RepositorySnapshot",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "repo": {
+      "$ref": "#/$defs/Repo"
+    },
+    "stats": {
+      "$ref": "#/$defs/Stats"
+    },
+    "confidence": {
+      "$ref": "#/$defs/ConfidenceCounts"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/GraphNode"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/GraphEdge"
+      }
+    },
+    "hotpaths": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Hotpath"
+      }
+    },
+    "archaeology": {
+      "$ref": "#/$defs/Archaeology"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/FileDetail"
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Artifact"
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "required": [
+    "repo",
+    "stats",
+    "confidence",
+    "nodes",
+    "edges",
+    "hotpaths",
+    "archaeology",
+    "files",
+    "artifacts",
+    "warnings"
+  ],
+  "$defs": {
+    "ConfidenceTag": {
+      "type": "string",
+      "enum": [
+        "EXTRACTED",
+        "INFERRED",
+        "AMBIGUOUS"
+      ]
+    },
+    "ConfidenceCounts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "EXTRACTED": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "INFERRED": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "AMBIGUOUS": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "EXTRACTED",
+        "INFERRED",
+        "AMBIGUOUS"
+      ]
+    },
+    "User": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "login": {
+          "type": "string"
+        },
+        "avatarUrl": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "login",
+        "avatarUrl"
+      ]
+    },
+    "Session": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "user": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/User"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "githubConfigured": {
+          "type": "boolean"
+        },
+        "localMode": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "user",
+        "githubConfigured",
+        "localMode"
+      ]
+    },
+    "ErrorDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "hint": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "hint"
+      ]
+    },
+    "ApiErrorResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "$ref": "#/$defs/ErrorDetail"
+        }
+      },
+      "required": [
+        "error"
+      ]
+    },
+    "HealthResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "ok"
+        }
+      },
+      "required": [
+        "status"
+      ]
+    },
+    "Repo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "owner": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "defaultBranch": {
+          "type": "string"
+        },
+        "analyzedCommit": {
+          "type": "string"
+        },
+        "analyzedAt": {
+          "type": "string"
+        },
+        "engineVersion": {
+          "type": "string"
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "live",
+            "fixture"
+          ]
+        },
+        "historyLimit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "historyTruncated": {
+          "type": "boolean"
+        },
+        "historyLimitKind": {
+          "type": "string",
+          "enum": [
+            "clone_depth",
+            "fixture_commits"
+          ],
+          "description": "Scope of historyLimit. Clone depth is not an exact total commit cap."
+        }
+      },
+      "required": [
+        "id",
+        "url",
+        "owner",
+        "name",
+        "defaultBranch",
+        "analyzedCommit",
+        "analyzedAt",
+        "engineVersion",
+        "origin",
+        "historyLimit",
+        "historyTruncated"
+      ]
+    },
+    "JobStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "active",
+            "done",
+            "failed"
+          ]
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "state"
+      ]
+    },
+    "Job": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "repoId": {
+          "type": "string"
+        },
+        "repoName": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "queued",
+            "running",
+            "completed",
+            "failed",
+            "cancelled"
+          ]
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/JobStep"
+          }
+        },
+        "startedAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "finishedAt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "elapsedSeconds": {
+          "type": "number",
+          "minimum": 0
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorDetail"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "repoId",
+        "repoName",
+        "url",
+        "state",
+        "steps",
+        "startedAt",
+        "finishedAt",
+        "elapsedSeconds",
+        "error"
+      ]
+    },
+    "LanguageCount": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "name",
+        "count"
+      ]
+    },
+    "Stats": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "supportedSourceFiles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sourceDefinitions": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "graphSymbolNodes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "commits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Count of all Commit nodes in the engine graph, independent of the limited recent commit list."
+        },
+        "languages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LanguageCount"
+          }
+        },
+        "unsupportedFiles": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991,
+          "description": "Legacy name: inventory files absent from the exported File nodes. May include ignored files; does not establish language support."
+        }
+      },
+      "required": [
+        "supportedSourceFiles",
+        "sourceDefinitions",
+        "graphSymbolNodes",
+        "commits",
+        "languages",
+        "unsupportedFiles"
+      ]
+    },
+    "GraphNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "centrality": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "symbolKind": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lineStart": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Engine line value; zero means unknown in the verified fixture, not a reliable source span."
+        },
+        "lineEnd": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "name",
+        "path",
+        "language",
+        "centrality"
+      ]
+    },
+    "GraphEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceTag"
+        },
+        "evidence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "source",
+        "target",
+        "kind",
+        "confidence",
+        "evidence"
+      ]
+    },
+    "Relationship": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodeId": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "kind": {
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceTag"
+        }
+      },
+      "required": [
+        "nodeId",
+        "name",
+        "path",
+        "kind",
+        "confidence"
+      ]
+    },
+    "Hotpath": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "language": {
+          "type": "string"
+        },
+        "callers": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceCounts"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "path",
+        "language",
+        "callers",
+        "confidence"
+      ]
+    },
+    "Commit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sha": {
+          "type": "string"
+        },
+        "date": {
+          "type": "string"
+        },
+        "author": {
+          "type": "string"
+        },
+        "message": {
+          "type": "string"
+        },
+        "filesTouchedCount": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "sha",
+        "date",
+        "author",
+        "message"
+      ]
+    },
+    "AuthorShare": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "commits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "sharePercent": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "name",
+        "commits",
+        "sharePercent"
+      ]
+    },
+    "FileCoChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "sharedCommits": {
+          "type": "number",
+          "minimum": 0
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceTag"
+        }
+      },
+      "required": [
+        "path",
+        "sharedCommits",
+        "confidence"
+      ]
+    },
+    "CoChange": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "sharedCommits": {
+          "type": "number",
+          "minimum": 0
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceTag"
+        }
+      },
+      "required": [
+        "source",
+        "target",
+        "sharedCommits",
+        "confidence"
+      ]
+    },
+    "FileHistory": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "totalCommits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AuthorShare"
+          }
+        },
+        "busFactor": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "coChanges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileCoChange"
+          }
+        },
+        "commits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Commit"
+          }
+        },
+        "unavailableReason": {
+          "enum": [
+            "not_exported",
+            "no_history_in_window",
+            null
+          ]
+        },
+        "defectProximity": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "defectCommits": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "recentCommitsTruncated": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "available",
+        "totalCommits",
+        "authors",
+        "busFactor",
+        "coChanges",
+        "commits"
+      ]
+    },
+    "Churn": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "commits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "path",
+        "commits"
+      ]
+    },
+    "Archaeology": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "available": {
+          "type": "boolean"
+        },
+        "historyLimit": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "historyTruncated": {
+          "type": "boolean"
+        },
+        "churn": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Churn"
+          }
+        },
+        "authors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AuthorShare"
+          }
+        },
+        "commits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Commit"
+          }
+        },
+        "coChanges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CoChange"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "commitTotal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "commitsTruncated": {
+          "type": "boolean"
+        },
+        "fileHistoryCoverage": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "graphFiles": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "queriedFiles": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            },
+            "availableFiles": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 9007199254740991
+            }
+          },
+          "required": [
+            "graphFiles",
+            "queriedFiles",
+            "availableFiles"
+          ]
+        }
+      },
+      "required": [
+        "available",
+        "historyLimit",
+        "historyTruncated",
+        "churn",
+        "authors",
+        "commits",
+        "coChanges",
+        "warnings"
+      ]
+    },
+    "FileEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "file",
+            "directory"
+          ]
+        },
+        "supported": {
+          "type": "boolean",
+          "description": "Legacy flag: a file has an exported engine File node. False does not by itself prove an unsupported language. Directory entries use true."
+        }
+      },
+      "required": [
+        "path",
+        "name",
+        "kind",
+        "supported"
+      ]
+    },
+    "FileDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "supported": {
+          "type": "boolean",
+          "description": "Legacy flag: a file has an exported engine File node. False does not by itself prove an unsupported language. Directory entries use true."
+        },
+        "symbols": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GraphNode"
+          }
+        },
+        "imports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Relationship"
+          }
+        },
+        "dependents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Relationship"
+          }
+        },
+        "history": {
+          "$ref": "#/$defs/FileHistory"
+        },
+        "definitions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Relationship"
+          },
+          "description": "API projection of actual outgoing DEFINES relationships from this File node. Optional for stored snapshot compatibility; absence never implies an EXTRACTED tag."
+        }
+      },
+      "required": [
+        "path",
+        "language",
+        "supported",
+        "symbols",
+        "imports",
+        "dependents",
+        "history"
+      ]
+    },
+    "Artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "markdown": {
+          "type": "string"
+        },
+        "generatedAt": {
+          "type": "string",
+          "description": "Legacy field name for wrapper capture time, or saved-fixture capture date. See timestampSource; not a claimed engine timestamp."
+        },
+        "engineVersion": {
+          "type": "string"
+        },
+        "timestampSource": {
+          "type": "string",
+          "enum": [
+            "wrapper_capture",
+            "fixture_capture_day"
+          ]
+        },
+        "analyzedCommit": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "markdown",
+        "generatedAt",
+        "engineVersion"
+      ]
+    },
+    "Summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repo": {
+          "$ref": "#/$defs/Repo"
+        },
+        "stats": {
+          "$ref": "#/$defs/Stats"
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceCounts"
+        },
+        "topHotpaths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hotpath"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "repo",
+        "stats",
+        "confidence",
+        "topHotpaths",
+        "warnings"
+      ]
+    },
+    "Graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GraphNode"
+          },
+          "maxItems": 1000
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GraphEdge"
+          },
+          "maxItems": 2000
+        },
+        "totalNodes": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "totalEdges": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "truncated": {
+          "type": "boolean"
+        },
+        "nodeLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "edgeLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 2000
+        }
+      },
+      "required": [
+        "nodes",
+        "edges",
+        "totalNodes",
+        "totalEdges",
+        "truncated",
+        "nodeLimit",
+        "edgeLimit"
+      ]
+    },
+    "NodeDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "node": {
+          "$ref": "#/$defs/GraphNode"
+        },
+        "imports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Relationship"
+          },
+          "maxItems": 100,
+          "description": "This page of outgoing IMPORTS and CALLS in the stored code graph."
+        },
+        "dependents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Relationship"
+          },
+          "maxItems": 100,
+          "description": "This page of incoming IMPORTS and CALLS in the stored code graph."
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceCounts"
+        },
+        "importsTotal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "dependentsTotal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "importsPage": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "dependentsPage": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "pageSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "node",
+        "imports",
+        "dependents",
+        "confidence",
+        "importsTotal",
+        "dependentsTotal",
+        "importsPage",
+        "dependentsPage",
+        "pageSize"
+      ]
+    },
+    "HotpathDetail": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "callers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Relationship"
+          },
+          "maxItems": 100
+        },
+        "callees": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Relationship"
+          },
+          "maxItems": 100
+        },
+        "commits": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Commit"
+          },
+          "maxItems": 100
+        },
+        "symbol": {
+          "$ref": "#/$defs/Hotpath"
+        },
+        "historyAvailable": {
+          "type": "boolean"
+        },
+        "historyUnavailableReason": {
+          "enum": [
+            "not_exported",
+            "no_history_in_window",
+            null
+          ]
+        },
+        "historyTotalCommits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "recentCommitsTruncated": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Null for legacy snapshots with unknown list completeness."
+        },
+        "pageSize": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "callersTotal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "callersPage": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "calleesTotal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "calleesPage": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        },
+        "commitsTotal": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "commitsPage": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000
+        }
+      },
+      "required": [
+        "callers",
+        "callees",
+        "commits",
+        "symbol",
+        "historyAvailable",
+        "historyUnavailableReason",
+        "historyTotalCommits",
+        "recentCommitsTruncated",
+        "pageSize",
+        "callersTotal",
+        "callersPage",
+        "calleesTotal",
+        "calleesPage",
+        "commitsTotal",
+        "commitsPage"
+      ]
+    },
+    "GithubRepo": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "fullName": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "fullName",
+        "url",
+        "description"
+      ]
+    },
+    "RecentJobs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Job"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "pageSize": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "items",
+        "total",
+        "page",
+        "pageSize"
+      ]
+    },
+    "GithubRepos": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/GithubRepo"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "pageSize": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "items",
+        "total",
+        "page",
+        "pageSize"
+      ]
+    },
+    "Hotpaths": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Hotpath"
+          }
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "pageSize": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": [
+        "items",
+        "total",
+        "page",
+        "pageSize"
+      ]
+    },
+    "AnalyzeResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jobId": {
+          "type": "string"
+        },
+        "repoId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "jobId",
+        "repoId"
+      ]
+    },
+    "Files": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/FileEntry"
+          }
+        }
+      },
+      "required": [
+        "items"
+      ]
+    },
+    "AnalyzeRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/((?!\\.{1,2}/)[A-Za-z0-9_.-]{1,100})/((?!\\.{1,2}$)[A-Za-z0-9_.-]{1,100})(?![\\s\\S])",
+          "maxLength": 220
+        }
+      },
+      "required": [
+        "url"
+      ]
+    },
+    "OkResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "const": true
+        }
+      },
+      "required": [
+        "ok"
+      ]
+    },
+    "DemoResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repoId": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "repoId"
+      ]
+    }
+  }
+}

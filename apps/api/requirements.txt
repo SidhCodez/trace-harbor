@@ -1,0 +1,10 @@
+fastapi==0.128.0
+uvicorn==0.58.0
+forensic-deepdive==0.10.0
+mcp>=1.27.1,<2
+SQLAlchemy==2.1.10
+psycopg[binary]==3.3.11
+cryptography==51.0.1
+httpx==0.29.0
+jsonschema==4.26.0
+python-dotenv==1.2.5

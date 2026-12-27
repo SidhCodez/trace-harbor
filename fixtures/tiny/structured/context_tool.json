@@ -1,0 +1,57 @@
+{
+  "symbol": {
+    "qualified_name": "src/helpers.py::greet",
+    "kind": "function",
+    "file_path": "src/helpers.py",
+    "line_start": 0,
+    "line_end": 0
+  },
+  "all_matches": [
+    {
+      "qualified_name": "src/helpers.py::greet",
+      "kind": "function",
+      "file_path": "src/helpers.py",
+      "line_start": 0,
+      "line_end": 0
+    }
+  ],
+  "parent": null,
+  "members": [],
+  "siblings": [],
+  "callers": [
+    {
+      "qualified_name": "src/main.py::main",
+      "kind": "function",
+      "file_path": "src/main.py",
+      "confidence": "EXTRACTED"
+    }
+  ],
+  "callees": [],
+  "extends": [],
+  "implements": [],
+  "recent_commits": [
+    {
+      "sha": "82ab361b3724d62f40b27f43d8725da4f4344ddc",
+      "date": "2026-01-03T12:00:00+00:00",
+      "author": "Fixture One",
+      "message": "Fix greeting documentation"
+    },
+    {
+      "sha": "c5cf40257819004be27c6ea8b34cc67e19ff5dcb",
+      "date": "2026-01-02T12:00:00+00:00",
+      "author": "Fixture One",
+      "message": "Improve greeting"
+    },
+    {
+      "sha": "011db1446aaa3d42a48d4c0753a50a3d5ee4417a",
+      "date": "2026-01-01T12:00:00+00:00",
+      "author": "Fixture One",
+      "message": "Add greeting"
+    }
+  ],
+  "dominant_author": {
+    "name": "Fixture One",
+    "commits": 3
+  },
+  "recent_insights": []
+}

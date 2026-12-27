@@ -1,0 +1,9 @@
+{
+  "cypher": "MATCH (a:Author) RETURN a.name",
+  "rows": [
+    [
+      "Fixture One"
+    ]
+  ],
+  "row_count": 1
+}

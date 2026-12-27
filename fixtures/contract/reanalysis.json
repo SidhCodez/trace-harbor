@@ -1,0 +1,20 @@
+{
+  "exitCode": 0,
+  "artifactsIdentical": true,
+  "before": {
+    "ARCHITECTURE.md": "61b0b811528f013c8afb2ffe7c5ce9a7bb3c67f37e54762e4d0181eca1cbf2d1",
+    "AGENT_BRIEF.md": "1a79d41679efd55c14334b1ee4e5dae7ded9578827fd7d0a91754d3cc783a66a",
+    "MENTAL_MODEL.md": "231babf5418f5d699f539ca74e09e4c26663423c5266d7745c600c78a7a2f0f8",
+    "ARCHAEOLOGY.md": "56d0150ba39a519fca986224f87537ea6c63641c683036328363ab87dcc5781b",
+    "HOTPATHS.md": "95ab2b7a1cd7d2a3f68be80d0abfe7113eeb54ceec57d82946fbcaad62ba0ce2",
+    "MAP.md": "738660ded2fb5202ad600add7e0c029ae851792a4c2eb3c5f60b3bb3ff70730d"
+  },
+  "after": {
+    "ARCHITECTURE.md": "61b0b811528f013c8afb2ffe7c5ce9a7bb3c67f37e54762e4d0181eca1cbf2d1",
+    "AGENT_BRIEF.md": "1a79d41679efd55c14334b1ee4e5dae7ded9578827fd7d0a91754d3cc783a66a",
+    "MENTAL_MODEL.md": "231babf5418f5d699f539ca74e09e4c26663423c5266d7745c600c78a7a2f0f8",
+    "ARCHAEOLOGY.md": "56d0150ba39a519fca986224f87537ea6c63641c683036328363ab87dcc5781b",
+    "HOTPATHS.md": "95ab2b7a1cd7d2a3f68be80d0abfe7113eeb54ceec57d82946fbcaad62ba0ce2",
+    "MAP.md": "738660ded2fb5202ad600add7e0c029ae851792a4c2eb3c5f60b3bb3ff70730d"
+  }
+}

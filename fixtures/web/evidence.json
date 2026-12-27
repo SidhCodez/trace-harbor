@@ -1,0 +1,384 @@
+{
+  "hotpaths": {
+    "items": [
+      {
+        "id": "symbol_68b152b65b0e2708999ef114",
+        "name": "greet",
+        "path": "src/helpers.py",
+        "language": "python",
+        "callers": 1,
+        "confidence": {
+          "EXTRACTED": 1,
+          "INFERRED": 0,
+          "AMBIGUOUS": 0
+        }
+      }
+    ],
+    "total": 1,
+    "page": 1,
+    "pageSize": 25
+  },
+  "details": {
+    "symbol_68b152b65b0e2708999ef114": {
+      "symbol": {
+        "id": "symbol_68b152b65b0e2708999ef114",
+        "name": "greet",
+        "path": "src/helpers.py",
+        "language": "python",
+        "callers": 1,
+        "confidence": {
+          "EXTRACTED": 1,
+          "INFERRED": 0,
+          "AMBIGUOUS": 0
+        }
+      },
+      "historyAvailable": true,
+      "historyUnavailableReason": null,
+      "historyTotalCommits": 3,
+      "recentCommitsTruncated": false,
+      "pageSize": 20,
+      "callers": [
+        {
+          "nodeId": "symbol_f9b0923bae32ecf73492df11",
+          "name": "src/main.py::main",
+          "path": "src/main.py",
+          "kind": "CALLS",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "callersTotal": 1,
+      "callersPage": 1,
+      "callees": [],
+      "calleesTotal": 0,
+      "calleesPage": 1,
+      "commits": [
+        {
+          "sha": "82ab361b3724d62f40b27f43d8725da4f4344ddc",
+          "date": "2026-01-03T12:00:00+00:00",
+          "author": "Fixture One",
+          "message": "Fix greeting documentation",
+          "filesTouchedCount": null
+        },
+        {
+          "sha": "c5cf40257819004be27c6ea8b34cc67e19ff5dcb",
+          "date": "2026-01-02T12:00:00+00:00",
+          "author": "Fixture One",
+          "message": "Improve greeting",
+          "filesTouchedCount": null
+        },
+        {
+          "sha": "011db1446aaa3d42a48d4c0753a50a3d5ee4417a",
+          "date": "2026-01-01T12:00:00+00:00",
+          "author": "Fixture One",
+          "message": "Add greeting",
+          "filesTouchedCount": null
+        }
+      ],
+      "commitsTotal": 3,
+      "commitsPage": 1
+    }
+  },
+  "archaeology": {
+    "available": true,
+    "historyLimit": 3,
+    "historyTruncated": false,
+    "churn": [
+      {
+        "path": "src/helpers.py",
+        "commits": 3
+      }
+    ],
+    "authors": [],
+    "commits": [
+      {
+        "sha": "82ab361b3724d62f40b27f43d8725da4f4344ddc",
+        "date": "2026-01-03T12:00:00+00:00",
+        "author": "Fixture One",
+        "message": "Fix greeting documentation",
+        "filesTouchedCount": 2
+      },
+      {
+        "sha": "c5cf40257819004be27c6ea8b34cc67e19ff5dcb",
+        "date": "2026-01-02T12:00:00+00:00",
+        "author": "Fixture One",
+        "message": "Improve greeting",
+        "filesTouchedCount": 2
+      },
+      {
+        "sha": "011db1446aaa3d42a48d4c0753a50a3d5ee4417a",
+        "date": "2026-01-01T12:00:00+00:00",
+        "author": "Fixture One",
+        "message": "Add greeting",
+        "filesTouchedCount": 3
+      }
+    ],
+    "coChanges": [
+      {
+        "source": "src/helpers.py",
+        "target": "src/main.py",
+        "sharedCommits": 3,
+        "confidence": "INFERRED"
+      }
+    ],
+    "warnings": [
+      "Repository-wide ownership shares are unavailable; inspect ownership per file.",
+      "File history exported for 1 of 2 graph files; churn and ownership coverage is partial."
+    ],
+    "commitTotal": 3,
+    "commitsTruncated": false,
+    "fileHistoryCoverage": {
+      "graphFiles": 2,
+      "queriedFiles": 1,
+      "availableFiles": 1
+    }
+  },
+  "tree": {
+    "": {
+      "items": [
+        {
+          "path": "src",
+          "name": "src",
+          "kind": "directory",
+          "supported": true
+        },
+        {
+          "path": "notes.xyz",
+          "name": "notes.xyz",
+          "kind": "file",
+          "supported": false
+        }
+      ]
+    },
+    "src": {
+      "items": [
+        {
+          "path": "src/helpers.py",
+          "name": "helpers.py",
+          "kind": "file",
+          "supported": true
+        },
+        {
+          "path": "src/main.py",
+          "name": "main.py",
+          "kind": "file",
+          "supported": true
+        }
+      ]
+    }
+  },
+  "files": {
+    "notes.xyz": {
+      "path": "notes.xyz",
+      "language": null,
+      "supported": false,
+      "symbols": [],
+      "imports": [],
+      "dependents": [],
+      "history": {
+        "available": false,
+        "totalCommits": 0,
+        "authors": [],
+        "busFactor": null,
+        "coChanges": [],
+        "commits": [],
+        "unavailableReason": "not_exported",
+        "defectProximity": null,
+        "defectCommits": null,
+        "recentCommitsTruncated": false
+      },
+      "definitions": []
+    },
+    "src/helpers.py": {
+      "path": "src/helpers.py",
+      "language": "python",
+      "supported": true,
+      "symbols": [
+        {
+          "id": "symbol_65dcbb60d27e33e75014a00f",
+          "kind": "Symbol",
+          "name": "src/helpers.py::<module>",
+          "path": "src/helpers.py",
+          "language": null,
+          "centrality": null,
+          "symbolKind": "module",
+          "lineStart": 0,
+          "lineEnd": 0
+        },
+        {
+          "id": "symbol_68b152b65b0e2708999ef114",
+          "kind": "Symbol",
+          "name": "src/helpers.py::greet",
+          "path": "src/helpers.py",
+          "language": null,
+          "centrality": null,
+          "symbolKind": "function",
+          "lineStart": 0,
+          "lineEnd": 0
+        },
+        {
+          "id": "symbol_80a401ec588c5effbe4f9e49",
+          "kind": "Symbol",
+          "name": "src/helpers.py::unused",
+          "path": "src/helpers.py",
+          "language": null,
+          "centrality": null,
+          "symbolKind": "function",
+          "lineStart": 3,
+          "lineEnd": 3
+        }
+      ],
+      "imports": [],
+      "dependents": [
+        {
+          "nodeId": "symbol_f9b0923bae32ecf73492df11",
+          "name": "src/main.py::main",
+          "path": "src/main.py",
+          "kind": "CALLS",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "history": {
+        "available": true,
+        "totalCommits": 3,
+        "authors": [
+          {
+            "name": "Fixture One",
+            "commits": 3,
+            "sharePercent": 100.0
+          }
+        ],
+        "busFactor": 1,
+        "coChanges": [
+          {
+            "path": "src/main.py",
+            "sharedCommits": 3,
+            "confidence": "INFERRED"
+          }
+        ],
+        "commits": [
+          {
+            "sha": "82ab361b3724d62f40b27f43d8725da4f4344ddc",
+            "date": "2026-01-03T12:00:00+00:00",
+            "author": "Fixture One",
+            "message": "Fix greeting documentation",
+            "filesTouchedCount": null
+          },
+          {
+            "sha": "c5cf40257819004be27c6ea8b34cc67e19ff5dcb",
+            "date": "2026-01-02T12:00:00+00:00",
+            "author": "Fixture One",
+            "message": "Improve greeting",
+            "filesTouchedCount": null
+          },
+          {
+            "sha": "011db1446aaa3d42a48d4c0753a50a3d5ee4417a",
+            "date": "2026-01-01T12:00:00+00:00",
+            "author": "Fixture One",
+            "message": "Add greeting",
+            "filesTouchedCount": null
+          }
+        ],
+        "unavailableReason": null,
+        "defectProximity": 0.0,
+        "defectCommits": 0,
+        "recentCommitsTruncated": false
+      },
+      "definitions": [
+        {
+          "nodeId": "symbol_65dcbb60d27e33e75014a00f",
+          "name": "src/helpers.py::<module>",
+          "path": "src/helpers.py",
+          "kind": "DEFINES",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "nodeId": "symbol_68b152b65b0e2708999ef114",
+          "name": "src/helpers.py::greet",
+          "path": "src/helpers.py",
+          "kind": "DEFINES",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "nodeId": "symbol_80a401ec588c5effbe4f9e49",
+          "name": "src/helpers.py::unused",
+          "path": "src/helpers.py",
+          "kind": "DEFINES",
+          "confidence": "EXTRACTED"
+        }
+      ]
+    },
+    "src/main.py": {
+      "path": "src/main.py",
+      "language": "python",
+      "supported": true,
+      "symbols": [
+        {
+          "id": "symbol_e909a4b9dd205e5be70aa434",
+          "kind": "Symbol",
+          "name": "src/main.py::<module>",
+          "path": "src/main.py",
+          "language": null,
+          "centrality": null,
+          "symbolKind": "module",
+          "lineStart": 0,
+          "lineEnd": 0
+        },
+        {
+          "id": "symbol_f9b0923bae32ecf73492df11",
+          "kind": "Symbol",
+          "name": "src/main.py::main",
+          "path": "src/main.py",
+          "language": null,
+          "centrality": null,
+          "symbolKind": "function",
+          "lineStart": 2,
+          "lineEnd": 2
+        }
+      ],
+      "imports": [
+        {
+          "nodeId": "symbol_68b152b65b0e2708999ef114",
+          "name": "src/helpers.py::greet",
+          "path": "src/helpers.py",
+          "kind": "CALLS",
+          "confidence": "EXTRACTED"
+        }
+      ],
+      "dependents": [],
+      "history": {
+        "available": false,
+        "totalCommits": 0,
+        "authors": [],
+        "busFactor": null,
+        "coChanges": [
+          {
+            "path": "src/helpers.py",
+            "sharedCommits": 3,
+            "confidence": "INFERRED"
+          }
+        ],
+        "commits": [],
+        "unavailableReason": "not_exported",
+        "defectProximity": null,
+        "defectCommits": null,
+        "recentCommitsTruncated": false
+      },
+      "definitions": [
+        {
+          "nodeId": "symbol_e909a4b9dd205e5be70aa434",
+          "name": "src/main.py::<module>",
+          "path": "src/main.py",
+          "kind": "DEFINES",
+          "confidence": "EXTRACTED"
+        },
+        {
+          "nodeId": "symbol_f9b0923bae32ecf73492df11",
+          "name": "src/main.py::main",
+          "path": "src/main.py",
+          "kind": "DEFINES",
+          "confidence": "EXTRACTED"
+        }
+      ]
+    }
+  }
+}

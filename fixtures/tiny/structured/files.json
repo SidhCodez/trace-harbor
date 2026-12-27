@@ -1,0 +1,36 @@
+{
+  "cypher": "MATCH (n:File) RETURN n",
+  "rows": [
+    [
+      {
+        "_ID": {
+          "offset": 0,
+          "table": 0
+        },
+        "_LABEL": "File",
+        "path": "src/helpers.py",
+        "language": "python",
+        "role": "source",
+        "sha": "317c14427b54b72ea0045782b3be6d401b64454ef2fd6684701ebd274e50c41a",
+        "loc": 9,
+        "last_modified": "2026-12-27T08:42:00+00:00"
+      }
+    ],
+    [
+      {
+        "_ID": {
+          "offset": 1,
+          "table": 0
+        },
+        "_LABEL": "File",
+        "path": "src/main.py",
+        "language": "python",
+        "role": "source",
+        "sha": "1e5c880622348e493cd312baac984c1ba7b9f66302caf8c8f9a02ea6e7453a0a",
+        "loc": 8,
+        "last_modified": "2026-12-27T08:42:00+00:00"
+      }
+    ]
+  ],
+  "row_count": 2
+}
