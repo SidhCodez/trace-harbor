@@ -23,7 +23,7 @@ async function request(path: string, options: RequestInit = {}, accept = 'applic
     response = await fetch(`/api${path}`, { ...options, headers, credentials: 'same-origin' })
   } catch (error) {
     if (error instanceof DOMException && error.name === 'AbortError') throw error
-    throw new ApiError(0, 'NETWORK_ERROR', 'Cannot reach the local API.', 'Check that the API is running and try again.')
+    throw new ApiError(0, 'NETWORK_ERROR', 'Cannot reach the Trace Harbor API.', 'Check that the API is reachable and try again.')
   }
   if (!response.ok) {
     let detail: ApiErrorResponse['error'] = { code: 'REQUEST_FAILED', message: `Request failed (${response.status}).`, hint: 'Please try again.' }
@@ -37,7 +37,13 @@ async function request(path: string, options: RequestInit = {}, accept = 'applic
 }
 
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
-  return await (await request(path, options)).json() as T
+  const response = await request(path, options)
+  const text = await response.text()
+  try {
+    return JSON.parse(text) as T
+  } catch {
+    throw new ApiError(502, 'INVALID_RESPONSE', 'The API returned an unexpected response instead of JSON.', 'Check that /api is connected to the Trace Harbor API.')
+  }
 }
 
 export async function artifactArchive(path: string, signal: AbortSignal): Promise<Blob> {

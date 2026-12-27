@@ -1,0 +1,10 @@
+# Local-only working data that should never be uploaded by a Vercel CLI deploy.
+.obsidian
+.local
+.vercel
+forensic-deepdive
+docs
+deploy
+tests
+.agents
+skills-lock.json

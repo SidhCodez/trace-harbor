@@ -16,6 +16,10 @@ it('preserves structured backend errors without rendering a proxy response', asy
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<script>unsafe</script>', { status: 502 })))
   await expect(api('/session')).rejects.toMatchObject({ message: 'Request failed (502).' })
 })
+it('turns an HTML proxy fallback into a clear API error', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<!doctype html><html><body>Trace Harbor</body></html>', { status: 200, headers: { 'Content-Type': 'text/html' } })))
+  await expect(api('/session')).rejects.toMatchObject({ status: 502, code: 'INVALID_RESPONSE' })
+})
 it('distinguishes network failure from cancellation', async () => {
   vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('Failed to fetch')))
   await expect(api('/session')).rejects.toBeInstanceOf(ApiError)
