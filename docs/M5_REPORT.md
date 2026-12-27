@@ -47,7 +47,7 @@ The first M5 browser pass caught two test locator mistakes and an expanded-folde
 
 ## Review
 
-Applied the installed code-review skill on Standards and Spec axes in one agent, as requested. HEAD baseline is `70bb255bfc8d47544617983d9025b4c8116fdd2c`; because the current app is largely untracked, actual M5 changes were also compared with the pre-work copies in `.local/m5-before/`. New evidence components, contracts, tests and docs were included. Unrelated old deletions and upstream files were preserved.
+Applied the installed code-review skill on Standards and Spec axes in one agent, as requested. HEAD baseline is `70bb255bfc8d47544617983d9025b4c8116fdd2c`; because the current app is largely untracked, actual M5 changes were also compared with the pre-work copies in `.local/m5-before/`. New evidence components, contracts, tests and docs were included. Unrelated old deletions were preserved.
 
 **Standards:** resolved missing definition evidence, fabricated tags on untagged metadata, focus restoration, expanded-tree naming and narrow-screen wrapping. Shared history formatting and bounded projection logic avoid divergent scope labels. No remaining M5-blocking finding. Broader Shared.tsx organization and transport redesign are deferred rather than expanded into this milestone.
 

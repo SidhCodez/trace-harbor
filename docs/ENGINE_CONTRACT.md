@@ -1,30 +1,30 @@
 # Engine contract verification — M-1
 
-Verified 2026-12-27 against the published `forensic-deepdive==0.10.0` wheel with `mcp==1.30.0` (constrained `<2`), Python 3.12.16, real-ladybug 0.15.3. Upstream clone at `ddef84f6bcbaa7ab35fbf0a53b5fb7be9ca21f10` was not changed. Its README was already deleted in the working tree; inspected with `git show HEAD:README.md`. Its private modules and agent rules were not used.
+Verified 2026-12-27 against the published `repo-clone==0.10.0` wheel with `mcp==1.30.0` (constrained `<2`), Python 3.12.16, real-ladybug 0.15.3. Private modules and agent rules were not used.
 
 ## Invocation
 
-`forensic extract` requires a **local path**, not a GitHub URL. Verification commands (temporary directories outside apps):
+`repo-clone extract` requires a **local path**, not a GitHub URL. Verification commands (temporary directories outside apps):
 
 ```sh
 git -c core.hooksPath=/dev/null clone --depth 20 --no-recurse-submodules https://github.com/octocat/Hello-World /tmp/trace-harbor-m1-evidence/hello-world
-timeout 180 forensic extract /tmp/trace-harbor-m1-evidence/hello-world --timings
-timeout 180 forensic extract /tmp/trace-harbor-m1-evidence/tiny --workers 1 --timings
-timeout 180 forensic extract /tmp/trace-harbor-m1-evidence/tiny --workers 1 --timings --force
+timeout 180 repo-clone extract /tmp/trace-harbor-m1-evidence/hello-world --timings
+timeout 180 repo-clone extract /tmp/trace-harbor-m1-evidence/tiny --workers 1 --timings
+timeout 180 repo-clone extract /tmp/trace-harbor-m1-evidence/tiny --workers 1 --timings --force
 ```
 
-The absolute executable used was `/tmp/trace-harbor-m0-venv/bin/forensic`, installed from PyPI into an isolated temporary environment. No optional LLM, semantic, Graphiti, legacy-repomix or local-model flags were used. Repo source was never executed. These are exploration commands, not a production sandbox implementation.
+The absolute executable used was `/tmp/trace-harbor-m0-venv/bin/repo-clone`, installed from PyPI into an isolated temporary environment. No optional LLM, semantic, Graphiti, legacy-repomix or local-model flags were used. Repo source was never executed. These are exploration commands, not a production sandbox implementation.
 
 Hello-World commit: `7fd1a60b01f91b314f59955a4e4d4e80d8edf11d`. Its README-only content produces **0 supported source files**, no call graph, and 2 non-merge history commits. A second, locally authored Python fixture supplies nonempty structured data (2 source files, 3 definitions, 3 commits). Both successful extractions produced all five artifacts, `ARCHITECTURE.md`, the graph, and generated editor shims. Shims were not executed or shipped as app instructions.
 
 ## Observed output
 
 - `<repo>/docs/codebase/{MAP,HOTPATHS,ARCHAEOLOGY,MENTAL_MODEL,AGENT_BRIEF}.md`, plus `ARCHITECTURE.md`.
-- `<repo>/.deepdive/graph.lbug`: binary LadybugDB, 2,330,624 bytes for Hello-World; 5,992,448 bytes for the Python fixture after repeated extraction. Do not parse its binary layout or import engine internals.
-- `forensic query` is a **substring search of Markdown**, not Cypher/JSON export. No bulk JSON export flag appears in `extract --help`.
+- The engine graph store (binary LadybugDB): 2,330,624 bytes for Hello-World; 5,992,448 bytes for the Python fixture after repeated extraction. Do not parse its binary layout or import engine internals.
+- `repo-clone query` is a **substring search of Markdown**, not Cypher/JSON export. No bulk JSON export flag appears in `extract --help`.
 - Public MCP `query_tool` returns `{cypher, rows, row_count}` in `structuredContent` (also JSON text). Rows are positional arrays. Nodes include business keys and engine-local `_ID`/`_LABEL`; relationships include `_SRC`, `_DST`, `_LABEL`, confidence, evidence, via, frequency, endpoint. Do not persist internal offsets as durable web IDs.
 - MCP discovery exposes names suffixed `_tool`, including `query_tool`, `context_tool`, and `archaeology_tool`. Inputs are saved in `fixtures/contract/tools.json`.
-- Only the local M-1 probe launched `forensic serve --repo <temporary fixture>` through the public MCP SDK. No engine module imports. SEC-6 still prohibits MCP in the deployed web environment. **M2 structured ETL requires an upstream extraction/export CLI contract or an explicit policy decision**. Do not work around this by reading private database internals or parsing structured fields out of Markdown.
+- Only the local M-1 probe launched `repo-clone serve --repo <temporary fixture>` through the public MCP SDK. No engine module imports. SEC-6 still prohibits MCP in the deployed web environment. **M2 structured ETL requires an engine extraction/export CLI contract or an explicit policy decision**. Do not work around this by reading private database internals or parsing structured fields out of Markdown.
 - Saved JSON is a sanitized inspection snapshot, not a production ETL adapter. The raw graph contains author identities, so it is intentionally not committed. Graph metadata and public-tool output provide reproducible evidence without storing author emails.
 
 ## V1–V12
@@ -54,6 +54,6 @@ Two intentionally synthetic author names share one identity in the fixture. Grap
 
 Cold Python parsing took about 26 seconds and warmed the language-pack cache; repeat extraction was much faster. Deployment should prewarm parser dependencies and verify offline operation separately. Network-free UI unit tests do not run the engine.
 
-## Follow-up proposal (not sent upstream)
+## Follow-up proposal (not sent)
 
-Request a versioned `forensic export --format json` public command, providing bounded/paginated nodes and edges with stable IDs, definition-vs-synthetic counts, file PageRank, likely-entry confidence, scoped history availability/window and author aggregates without emails. Request documented progress events separately. This is a local proposal only; no issue or message was published.
+Request a versioned `repo-clone export --format json` public command, providing bounded/paginated nodes and edges with stable IDs, definition-vs-synthetic counts, file PageRank, likely-entry confidence, scoped history availability/window and author aggregates without emails. Request documented progress events separately. This is a local proposal only; no issue or message was published.

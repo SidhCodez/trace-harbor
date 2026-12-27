@@ -1,6 +1,6 @@
 # Active implementation contract — M1–M7
 
-User explicitly allowed private public-MCP export in the worker on 2026-12-27. No network MCP listener; stop subprocess after export. No upstream source changes. React 19/Vite remain locked; the dark constellation contract in DESIGN.md supersedes Slush. The latest working mode is one selected milestone and one agent per task; implementation here is not blanket acceptance of later milestones.
+User explicitly allowed private public-MCP export in the worker on 2026-12-27. No network MCP listener; stop subprocess after export. No engine source changes. React 19/Vite remain locked; the dark constellation contract in DESIGN.md supersedes Slush. The latest working mode is one selected milestone and one agent per task; implementation here is not blanket acceptance of later milestones.
 
 ## Shared JSON payloads (camelCase)
 

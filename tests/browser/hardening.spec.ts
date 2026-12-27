@@ -12,7 +12,7 @@ for (const width of [320, 1366]) test(`sign-in, About and Account remain accessi
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
   await page.goto('/about')
   await expect(page).toHaveTitle('About · Trace Harbor')
-  await expect(page.getByRole('heading', { name: 'Built on forensic-deepdive' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Built on repo-clone' })).toBeVisible()
   await expect(page.getByText(/any privacy redactions are disclosed/)).toBeVisible()
   await noOverflow(page)
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])

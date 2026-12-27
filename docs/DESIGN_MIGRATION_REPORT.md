@@ -8,7 +8,7 @@ Date: 2026-12-27. Scope: user-requested dark style migration and rotating 3D par
 - Black canvas, white/silver text, violet primary action, amber labels, local Inter at 400 for headings and 200 for marketing body. Removed Antonio. Borderless editorial feature sections replace the colored card grid; navigation, sign-in, status, dashboard, dialogs, confidence components and existing data views share the new visual tokens.
 - Original **3D particle brain** in the hero: folded hemispheres, a smaller lower lobe and stem, perspective, depth ordering, depth-dependent size/opacity and slow rotation. Canvas 2D renders XYZ geometry; GSAP drives the clock. It is decorative, not engine output, and uses no external model or WebGL library.
 - Rendering caps: 4,200 particles on desktop, 1,400 on narrow canvases, DPR 2, 30fps. Pauses when hidden, offscreen or unfocused; cleans up on navigation. System/app reduced motion draws a static brain. A local WebP preserves the visual when Canvas 2D is unavailable.
-- Confidence labels, shapes, line patterns, zero counts, engine values and attribution remain intact. No API, ETL, authentication, job lifecycle or upstream engine changes.
+- Confidence labels, shapes, line patterns, zero counts, engine values and attribution remain intact. No API, ETL, authentication, job lifecycle or engine changes.
 
 ## Verification
 

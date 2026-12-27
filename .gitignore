@@ -15,9 +15,6 @@ coverage/
 
 .local/
 
-# Local upstream reference clone; runtime engine is pinned in apps/api/requirements.txt.
-/forensic-deepdive/
-
 # Vercel CLI local project metadata.
 .vercel/
 

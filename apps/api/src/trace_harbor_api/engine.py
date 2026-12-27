@@ -1,4 +1,4 @@
-"""Bounded worker-only integration with forensic-deepdive's public CLI/MCP contract."""
+"""Bounded worker-only integration with the repo-clone public CLI/MCP contract."""
 
 from __future__ import annotations
 
@@ -241,7 +241,7 @@ async def run_command(
             output.clear()
 
 
-def forensic_command() -> str:
+def engine_command() -> str:
     local = Path(sys.executable).with_name("forensic")
     command = str(local) if local.is_file() else shutil.which("forensic")
     if not command:
@@ -260,7 +260,7 @@ async def export_snapshot(
     shim_export: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Use only the discoverable public query/archaeology tools on a private stdio pipe."""
-    command = forensic_command()
+    command = engine_command()
     notes: list[str] = []
     # The engine's local registry/cache stays disposable. Never read or rewrite
     # the operator's registry, and never send repository stderr to application logs.
@@ -462,7 +462,7 @@ async def analyze_repository(
                 prior_shims = existing_shims(repo_path)
                 await progress("extract")
                 await run_command(
-                    [forensic_command(), "extract", str(repo_path), "--workers", "1"],
+                    [engine_command(), "extract", str(repo_path), "--workers", "1"],
                     cwd=workdir,
                     monitored_root=repo_path,
                 )

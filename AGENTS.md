@@ -1,4 +1,4 @@
-# AGENTS_WEB_BUILD.md: How to Build the forensic-deepdive Web App
+# AGENTS_WEB_BUILD.md: How to Build the repo-clone Web App
 
 > `DESIGN.md` is the single source of truth for all visual tokens (colors, typography, spacing, radii, motion philosophy). If any conflict exists between `DESIGN.md` and another document, `DESIGN.md` wins.
 
@@ -8,7 +8,7 @@
 
 A hosted web app where a user pastes a GitHub repository URL, clicks **Analyze**, and explores the result in the browser: an architecture map, hot paths, git history ("archaeology"), a per-file explorer, and the generated AI brief. **The user never touches the CLI.** All analysis is started, watched, and read in the UI.
 
-The analysis itself is done by the existing `forensic-deepdive` engine. **The web app does not reimplement analysis.** It runs the engine, stores the results, and presents them.
+The analysis itself is done by the existing `repo-clone` engine. **The web app does not reimplement analysis.** It runs the engine, stores the results, and presents them.
 
 ### 1.1 What the engine already produces (from its README)
 
@@ -55,7 +55,7 @@ The analysis itself is done by the existing `forensic-deepdive` engine. **The we
 | A3 | Backend API: **Python (FastAPI)** | The engine is Python, so the job runner can call it directly. Confirm; Node would also work if the engine is only run as a subprocess |
 | A4 | Database for the web app: **PostgreSQL** (users, jobs, read model) | Free tiers exist; confirm hosting |
 | A5 | Cost target: **$0** (free tiers) unless the team says otherwise | Carries over from earlier practice; confirm |
-| A6 | **Separate repository** that depends on the published `forensic-deepdive` package, until the maintainer says otherwise | Avoids disturbing upstream. Ask the maintainer (section 12) |
+| A6 | **Separate repository** that depends on the published `repo-clone` package, until the maintainer says otherwise | Avoids modifying the engine. Ask the maintainer (section 12) |
 | A8 | Public repositories only; URL must be `https://github.com/<owner>/<repo>` (private repositories stay out of scope for v1, see D6 and open question 9) | Safety and scope |
 
 ---
@@ -66,7 +66,7 @@ The analysis itself is done by the existing `forensic-deepdive` engine. **The we
 |---|---|---|
 | P1 | **Confidence is the product.** The engine's differentiator is that it says how sure it is | Every edge, claim, rule and relationship shows its tag. Never merge tags into a single "score". Never show an `AMBIGUOUS` item as if it were fact |
 | P2 | **Honest empty states** | If data does not exist, say so ("Not analyzed for history."). Never show blank panels, fake data, or placeholders that look real |
-| P3 | **Do not overclaim** | The upstream project states it is an assisted-analysis tool. Copy must not promise correctness ("Understand any codebase in minutes" is the approved headline; do not add "perfect", "complete", "guaranteed") |
+| P3 | **Do not overclaim** | The engine states it is an assisted-analysis tool. Copy must not promise correctness ("Understand any codebase in minutes" is the approved headline; do not add "perfect", "complete", "guaranteed") |
 | P4 | **No black boxes** | The user always knows what is running, what finished, what failed |
 | P5 | **One primary action per screen** | Landing: Analyze. Status: wait and watch. Dashboard: choose where to look |
 | P6 | **Animation serves clarity** | GSAP decorates; it never hides or delays information, and it can be turned off (section 7.4) |
@@ -84,8 +84,8 @@ flowchart LR
     API --> Q["Job queue"]
     Q --> W["Worker"]
     W -->|"clone (public GitHub only)"| GH["GitHub"]
-    W -->|"run the engine (CLI contract)"| ENG["forensic-deepdive engine"]
-    ENG --> OUT[".deepdive/graph.lbug\ndocs/codebase/*.md\nshims"]
+    W -->|"run the engine (CLI contract)"| ENG["repo-clone engine"]
+    ENG --> OUT["graph store\ndocs/codebase/*.md\nshims"]
     W -->|"ETL after extract"| RM[("PostgreSQL read model\n+ stored markdown artifacts")]
     API --> RM
     RM --> U
@@ -99,12 +99,12 @@ The engine stores its graph as an embedded file inside each analysed repository.
 
 | ID | Rule |
 |---|---|
-| ENG-1 | **Use only the engine's public contract**: the `forensic` CLI, the MCP tools, the five artifacts, and documented Cypher queries through the `query` tool. **Do not import private modules** or depend on internal file layouts that the README does not promise |
-| ENG-2 | **Pin the version**: `forensic-deepdive` at a specific released version (0.10.0 or newer) and `mcp<2`. The upstream README warns that versions 0.8.0 and 0.9.0 break with `mcp` 2.x |
-| ENG-3 | If the contract is not enough for a screen, **propose a change upstream** (an issue or pull request following their rules), do not fork logic into the web app |
+| ENG-1 | **Use only the engine's public contract**: the `repo-clone` CLI, the MCP tools, the five artifacts, and documented Cypher queries through the `query` tool. **Do not import private modules** or depend on internal file layouts that the README does not promise |
+| ENG-2 | **Pin the version**: `repo-clone` at a specific released version (0.10.0 or newer) and `mcp<2`. The engine README warns that versions 0.8.0 and 0.9.0 break with `mcp` 2.x |
+| ENG-3 | If the contract is not enough for a screen, **propose an engine change** (an issue or pull request following the engine's rules), do not fork logic into the web app |
 | ENG-4 | Run the engine **as a subprocess with a timeout**, capture its output, and treat any failure as a failed job with a clear message |
-| ENG-5 | Never modify upstream code in this repository. Respect upstream's architectural invariants: the five-artifact contract, the `Endpoint` join node, and the confidence taxonomy |
-| ENG-6 | Credit the upstream `forensic-deepdive` project in the app's About page and footer with a link. Do not add a root Apache-2.0 license or vendor upstream `LICENSE`/`NOTICE` files into this repository |
+| ENG-5 | Never modify engine code in this repository. Respect the engine's architectural invariants: the five-artifact contract, the `Endpoint` join node, and the confidence taxonomy |
+| ENG-6 | Keep all product copy on the `repo-clone` name only: never mention other project names, links or lineage. Do not add a root license file or vendor license files into this repository |
 | ENG-7 | Engine runs only in the worker, never in the web request path |
 
 ### 4.4 Suggested repository layout (illustration)
@@ -276,7 +276,7 @@ Rules: list endpoints are paginated; graph endpoints are **bounded** (default at
 - Approved hero headline: **"Understand any codebase in minutes."**
 - Feature cards: **Architecture Map**, **Verified History**, **Confidence Tiers**.
 - Use plain, calm language. No hype words. Always explain the three tags in a tooltip or legend: *Extracted: found directly in the code or git history. Inferred: worked out by a reliable rule. Ambiguous: more than one possibility, all shown.*
-- Footer and About: "Built on forensic-deepdive" with a link.
+- Footer and About: "Built on repo-clone".
 
 ---
 
@@ -419,7 +419,7 @@ Build a **vertical slice first**: one repository, from URL to dashboard, then ad
 
 | Milestone | Scope | Done when |
 |---|---|---|
-| M-1. Verify Engine Contract | Run `forensic extract` on a tiny fixture repository; dump real output; inspect actual structure of `MAP.md`, `HOTPATHS.md`, `ARCHAEOLOGY.md`, `MENTAL_MODEL.md`, `AGENT_BRIEF.md` and the graph export; fill in or correct §5.1 read-model fields and answer every V-item in §5.3. **Do not start UI or ETL until this is done.** | Real output inspected; every V-item in §5.3 answered; §5.1 corrected; fixture outputs saved |
+| M-1. Verify Engine Contract | Run `repo-clone extract` on a tiny fixture repository; dump real output; inspect actual structure of `MAP.md`, `HOTPATHS.md`, `ARCHAEOLOGY.md`, `MENTAL_MODEL.md`, `AGENT_BRIEF.md` and the graph export; fill in or correct §5.1 read-model fields and answer every V-item in §5.3. **Do not start UI or ETL until this is done.** | Real output inspected; every V-item in §5.3 answered; §5.1 corrected; fixture outputs saved |
 | M0. Foundations | Repository skeleton, contracts package, CI (lint, type check, tests), fixtures, design tokens, confidence components with tests | CI green; confidence components render all three tags with colour, label and pattern |
 | M1. Engine runner | Worker that runs the engine on a fixture and stores outputs; job table; `POST /analyze`, `GET /job/{id}` | A job runs end to end on a fixture; failures are reported cleanly |
 | M2. Read model and ETL | Export graph, stats, hotpaths, history, artifacts into the database; `GET /repo/{id}/summary` | Summary numbers equal the fixture's known values |
@@ -428,7 +428,7 @@ Build a **vertical slice first**: one repository, from URL to dashboard, then ad
 | M5. Screens 5, 6, 7 | Hotpaths, archaeology, explorer | Data equals engine output; honest empty states in place |
 | M6. Screen 8 | Artifacts viewer, copy, download | Copied text equals the artifact |
 | M7. Hardening | Limits, sandbox, auth, rate limits, delete, accessibility pass, performance pass, About and attribution | Security and accessibility checklists pass |
-| M8. Upstream | Open issues or pull requests for any engine changes the web app needs | Tracked with the maintainer |
+| M8. Engine | Open issues or pull requests for any engine changes the web app needs | Tracked with the maintainer |
 
 ---
 
@@ -464,7 +464,7 @@ Build a **vertical slice first**: one repository, from URL to dashboard, then ad
 - Ask the team when a spec is unclear or two documents disagree.
 - Invoke the installed skills at the triggers in §3 "How to use the installed skills": `build-awwwards-quality-sites` before UI work, `improve-codebase-architecture` at milestones / large changes, `code-review` before every non-trivial commit or PR.
 - Record decisions in `docs/DECISIONS.md` (what, why, date) — the single decision log path.
-- Follow upstream's own contribution rules when proposing engine changes (their README points to `CONTRIBUTING.md`, `CLAUDE.md`, `DECISIONS.md` and `PROGRESS.md`; read them first).
+- Follow the engine's own contribution rules when proposing engine changes (read its CONTRIBUTING, agent and decision docs first).
 
 **Do not**
 - Reimplement analysis, or "improve" engine numbers in the UI.
@@ -473,13 +473,13 @@ Build a **vertical slice first**: one repository, from URL to dashboard, then ad
 - Add paid services or put secrets in code.
 - Animate the React Flow viewport with GSAP, or add scroll-triggered animations.
 - Execute code from analysed repositories.
-- Edit upstream engine code in this repository.
+- Edit engine code in this repository.
 
 ### Milestone commits (user decision, 2026-12-27)
 
 - `main` is the active platform branch; the old prelaunch is retired.
 - Complete only the requested milestone using one agent. After its required checks and Standards/Spec review pass, update the decision/status/report documents and create one milestone commit before reporting completion.
-- Include the milestone ID and concrete outcome in the commit message. Keep unrelated user files, local secrets, runtime data, build outputs and the upstream reference clone out of the commit.
+- Include the milestone ID and concrete outcome in the commit message. Keep unrelated user files, local secrets, runtime data, build outputs and local reference checkouts out of the commit.
 - Do not fabricate separate historical milestone commits for work that was already accumulated together. The existing platform through M5 is one baseline checkpoint; the one-commit-per-milestone rule applies going forward.
 
 ### 12.1 Task template for the team to hand to agents
@@ -504,7 +504,7 @@ Out of scope: <list>
 | 1 | Server-side analysis (A1) or a browser-side research spike? | Before M1 |
 | 2 | ~~Sign-in method (A7): GitHub OAuth, or anonymous sessions for the first version?~~ **Resolved — GitHub OAuth (D6)** | Done |
 | 3 | Backend language and framework (A3) and hosting plan (A4, A5, with free-tier limits for running the engine) | Before M1 |
-| 4 | Separate repository or inside upstream (A6)? Has the maintainer been contacted? | Before M0 |
+| 4 | Separate repository or inside the engine project (A6)? Has the maintainer been contacted? | Before M0 |
 | 5 | Are rows in Hotpaths symbols or modules (V2)? | Before M5 |
 | 6 | Maximum repository size and history depth supported at launch (V11)? | Before M1 |
 | 7 | Is an AI chat over the engine's tools wanted later? (It would need user-supplied model keys; it is out of scope now.) | After M6 |

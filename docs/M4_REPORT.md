@@ -1,6 +1,6 @@
 # M4 — Architecture Map
 
-Date: 2026-12-27. One agent; M4 only. Acceptance complete. M-1 through M4 are now verified: 6 of 10 milestones. No commit, external publication or upstream modification.
+Date: 2026-12-27. One agent; M4 only. Acceptance complete. M-1 through M4 are now verified: 6 of 10 milestones. No commit, external publication or engine modification.
 
 ## Delivered behavior
 
@@ -39,7 +39,7 @@ Applied the installed `build-awwwards-quality-sites`, `improve-codebase-architec
 
 Architecture survey was limited to the web wrapper. Report: `/tmp/architecture-review-m4-20261227-154009.html` (opened locally). Chosen candidates: consolidate worker lifecycle behind one layout adapter/cache and bound node inspection behind independent pages. Deferred global state, server search, new libraries and database redesign. Missing companion skills remain unavailable; the offline HTML report uses inline styles rather than CDN dependencies.
 
-Review baseline: HEAD `70bb255bfc8d47544617983d9025b4c8116fdd2c`, plus the pre-M4 copies under `.local/m4-before/`, because the application is still mostly untracked. Root AGENTS.md, DESIGN.md, ENGINE_CONTRACT.md and the verified Screen 4 specification provide standards/spec evidence. Unrelated tracked deletions and the upstream working tree were preserved.
+Review baseline: HEAD `70bb255bfc8d47544617983d9025b4c8116fdd2c`, plus the pre-M4 copies under `.local/m4-before/`, because the application is still mostly untracked. Root AGENTS.md, DESIGN.md, ENGINE_CONTRACT.md and the verified Screen 4 specification provide standards/spec evidence. Unrelated tracked deletions were preserved.
 
 ### Standards
 

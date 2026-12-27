@@ -160,7 +160,7 @@ def test_cancellation_stops_mcp_export_process_group(tmp_path, monkeypatch):
         "time.sleep(30)\n"
     )
     server.chmod(0o700)
-    monkeypatch.setattr(engine, "forensic_command", lambda: str(server))
+    monkeypatch.setattr(engine, "engine_command", lambda: str(server))
 
     async def scenario():
         task = asyncio.create_task(engine.export_snapshot(tmp_path, {}, []))
@@ -233,7 +233,7 @@ def test_real_engine_extracts_and_exports_public_contract(tmp_path, monkeypatch)
             cwd=tmp_path,
         )
         await run_command(
-            [engine.forensic_command(), "extract", str(tmp_path), "--workers", "1"],
+            [engine.engine_command(), "extract", str(tmp_path), "--workers", "1"],
             cwd=tmp_path,
             monitored_root=tmp_path,
         )

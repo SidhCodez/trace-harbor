@@ -14,7 +14,7 @@ Corrections made in this milestone:
 - Artifact engine version, analyzed commit and capture-time provenance travel together. Fixture capture dates no longer imply a fabricated precise midnight timestamp.
 - Invalid references, duplicate identities, inconsistent totals, missing/empty reports, inconsistent report metadata and unredacted emails cannot be published.
 
-Main files: `apps/api/src/trace_harbor_api/{engine,snapshot,jobs}.py`, shared `packages/contracts/schema.json` and generated types, API tests, and `scripts/smoke_m2.py`. No UI styles or upstream source were changed. New contract fields are optional for legacy-record compatibility; new snapshots populate them.
+Main files: `apps/api/src/trace_harbor_api/{engine,snapshot,jobs}.py`, shared `packages/contracts/schema.json` and generated types, API tests, and `scripts/smoke_m2.py`. No UI styles or engine source were changed. New contract fields are optional for legacy-record compatibility; new snapshots populate them.
 
 ## Fixture acceptance matrix
 

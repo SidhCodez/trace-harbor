@@ -1,7 +1,7 @@
                                                                                 
- Usage: forensic [OPTIONS] COMMAND [ARGS]...                                    
+ Usage: repo-clone [OPTIONS] COMMAND [ARGS]...                                    
                                                                                 
- Forensic deep-dive of any codebase. Produces 5 durable markdown artifacts.     
+ Repo-clone analysis of any codebase. Produces 5 durable markdown artifacts.     
                                                                                 
 ╭─ Options ────────────────────────────────────────────────────────────────────╮
 │ --version                          <bool>  Print version and exit.           │
@@ -22,7 +22,7 @@
 │             protocols, MCP tools,                                            │
 │             the confidence legend). A CLI convenience — not a 6th artifact   │
 │             or 10th MCP tool.                                                │
-│ extract     Run the full forensic deep-dive pipeline.                        │
+│ extract     Run the full repo-clone analysis pipeline.                        │
 │ update      Incrementally refresh artifacts. v0.1: re-runs extract with      │
 │             --force.                                                         │
 │ query       Grep the generated artifacts for *question*. v0.1: substring     │

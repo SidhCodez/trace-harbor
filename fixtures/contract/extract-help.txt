@@ -1,7 +1,7 @@
                                                                                 
- Usage: forensic extract [OPTIONS] {path}                                       
+ Usage: repo-clone extract [OPTIONS] {path}                                       
                                                                                 
- Run the full forensic deep-dive pipeline.                                      
+ Run the full repo-clone analysis pipeline.                                      
                                                                                 
 ╭─ Arguments ──────────────────────────────────────────────────────────────────╮
 │ *    path      <path>  Repo root to analyze. [required]                      │
@@ -20,7 +20,7 @@
 │                                                   flatten (demoted to opt-in │
 │                                                   in v0.2).                  │
 │ --refresh-shims                           <bool>  DEC-091: rewrite STALE     │
-│                                                   Deepdive-generated shims   │
+│                                                   Repo-clone-generated shims   │
 │                                                   (CLAUDE.md etc.);          │
 │                                                   hand-edited files are      │
 │                                                   never touched.             │

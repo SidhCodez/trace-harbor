@@ -11,7 +11,7 @@ export const baseJob: Job = {
   state: 'queued', startedAt: null, finishedAt: null, elapsedSeconds: 0, error: null,
   steps: [
     { key: 'clone', label: 'Clone public repository', state: 'pending' },
-    { key: 'extract', label: 'Run forensic extraction', state: 'pending' },
+    { key: 'extract', label: 'Run repo-clone extraction', state: 'pending' },
     { key: 'export', label: 'Export and store results', state: 'pending' },
   ],
 }

@@ -1,1 +1,1 @@
-"""Trace Harbor web platform; upstream extraction remains a subprocess."""
+"""Trace Harbor web platform; extraction remains a subprocess."""

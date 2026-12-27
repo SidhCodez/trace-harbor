@@ -155,7 +155,7 @@ These remain functional requirements alongside the new visual reference:
 
 - `EXTRACTED` → `#55db9c`, circle + thick solid pattern; `INFERRED` → `#ffd731`, diamond + thin solid pattern; `AMBIGUOUS` → `#fb4903`, triangle + dotted pattern. These colors are reserved for evidence/data, not brand buttons. Include tag text and zero counts; never rely on color alone.
 - Confidence glyph outlines and data-series patterns are informational geometry, not card borders. Use white patterns on black badges, black patterns inside bright bar segments. Focus outlines and graph selection/connection strokes are functional exceptions to the no-divider rule.
-- Approved headline remains **“Understand any codebase in minutes.”** Feature names remain **Architecture Map**, **Verified History**, **Confidence Tiers**. Footer remains **“Built on forensic-deepdive”** with its link.
+- Approved headline remains **“Understand any codebase in minutes.”** Feature names remain **Architecture Map**, **Verified History**, **Confidence Tiers**. Footer remains **“Built on repo-clone”**.
 - Shared schemas, job stages, engine attribution, ownership, honest states and all security requirements are unchanged. This migration precedes M4; it does not sign off M4–M8.
 
 ## Example Component Prompts

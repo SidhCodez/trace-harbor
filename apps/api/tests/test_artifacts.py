@@ -131,7 +131,7 @@ def test_fixture_shims_are_actual_public_cli_output():
     files = json.loads((Path(__file__).parents[3] / "fixtures/tiny/shims.json").read_text())
     assert {file["path"] for file in files} == set(SHIM_PATHS)
     assert all(
-        "forensic" in file["content"].lower() or "codebase" in file["content"].lower()
+        "repo-clone" in file["content"].lower() or "codebase" in file["content"].lower()
         for file in files
     )
 
@@ -196,7 +196,7 @@ def test_worker_records_existing_shims_before_extract_and_cleans_workdir(monkeyp
 
     monkeypatch.setattr(engine, "run_command", command)
     monkeypatch.setattr(engine, "export_snapshot", export)
-    monkeypatch.setattr(engine, "forensic_command", lambda: "/installed/forensic")
+    monkeypatch.setattr(engine, "engine_command", lambda: "/installed/engine")
     assert asyncio.run(
         engine.analyze_repository("https://github.com/octocat/Hello-World", progress)
     ) == {"captured": True}

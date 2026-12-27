@@ -1,12 +1,12 @@
 # Trace Harbor
 
-A web platform layer for [forensic-deepdive](https://github.com/Dhevenddra/forensic-deepdive). The extraction and graph analysis engine is the upstream project by Dhevenddra. Our contribution is the FastAPI web platform and React interface. Upstream source is unchanged.
+A web platform layer powered by repo-clone. The extraction and graph analysis engine is repo-clone. Our contribution is the FastAPI web platform and React interface.
 
 **Accepted milestones: M-1, M0, M1, M2, M3, M4, M5 and M6 (8 of 10).** The engine contract, foundations, local runner, stored read model, Landing, Status, Overview, Architecture Map, Hotpaths, Archaeology and Explorer are verified. AI Brief/Mental Model, exact-text copy and the generated-file bundle are also verified. Work proceeds one milestone at a time with one agent. See [milestone status](docs/MILESTONE_STATUS.md).
 
 The current visual direction is the dark constellation reference in [DESIGN.md](DESIGN.md): black canvas, local Inter, violet actions and an original rotating 3D particle brain. See the [design migration report](docs/DESIGN_MIGRATION_REPORT.md). M4 through M6 preserve this design and the hero animation.
 
-The platform lives on `main`. Completed milestones are committed individually after validation. The old static prelaunch and its planning archive have been removed; only the current platform documentation is retained. The optional `forensic-deepdive/` checkout is a local reference only and is ignored by Git; runtime installation uses the exact published version in `apps/api/requirements.txt`.
+The platform lives on `main`. Completed milestones are committed individually after validation. The old static prelaunch and its planning archive have been removed; only the current platform documentation is retained. Runtime installation uses the pinned dependencies in `apps/api/requirements.txt`.
 
 Start the local app with Node 24, Python 3.12, `uv`, Git, Bubblewrap and a Linux systemd user manager:
 

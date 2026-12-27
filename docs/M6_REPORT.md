@@ -13,13 +13,13 @@ Completed scope: Screen 8, generated editor-file capture/download, and the user'
 
 ## Real engine evidence
 
-Ran the installed pinned `forensic-deepdive==0.10.0` public CLI on a temporary local Git repository containing `fixtures/tiny/source`, with source files under `src/`:
+Ran the installed pinned `repo-clone==0.10.0` public CLI on a temporary local Git repository containing `fixtures/tiny/source`, with source files under `src/`:
 
 ```sh
-forensic extract <temporary-directory>/tiny --workers 1
+repo-clone extract <temporary-directory>/tiny --workers 1
 ```
 
-It produced the five contract reports, ARCHITECTURE, graph and all ten documented shims. The saved `fixtures/tiny/shims.json` stores their original bytes as inert JSON. The shim probe has one synthetic commit and is explicitly separate from the older three-commit report/graph fixture. No upstream source, private module or binary graph was added. Temporary probe directories were removed.
+It produced the five contract reports, ARCHITECTURE, graph and all ten documented shims. The saved `fixtures/tiny/shims.json` stores their original bytes as inert JSON. The shim probe has one synthetic commit and is explicitly separate from the older three-commit report/graph fixture. No engine source, private module or binary graph was added. Temporary probe directories were removed.
 
 ## Validation
 
@@ -36,13 +36,13 @@ Local logs/screenshots are ignored under `.local/m6/`; browser regression traces
 
 Baseline: `1df6f2c2f7f11a300e7a5618fa65a136b797f1cc`, plus new files. Spec: root AGENTS.md Screen 8 and M6, and the latest cleanup request. Standards: root AGENTS.md, DESIGN.md, shared-contract rules and installed review skill. The user's single-agent preference overrides skill delegation.
 
-**Standards:** resolved the non-focusable overflowing code block caught by axe. Reviewed Markdown isolation, fixed ZIP paths, owner checks, privacy, old-snapshot compatibility, exact text preservation, bounded motion and upstream/license preservation. No remaining blocking findings.
+**Standards:** resolved the non-focusable overflowing code block caught by axe. Reviewed Markdown isolation, fixed ZIP paths, owner checks, privacy, old-snapshot compatibility, exact text preservation, bounded motion and third-party asset license preservation. No remaining blocking findings.
 
 **Spec:** real shim output replaces the earlier report-only ZIP, GFM tables render, capture labels are corrected, copy remains exact, and honest states are covered. Archive layout change is documented. No M7 scope was implemented. Final Brave download remains unverified due to cancellation; this is disclosed, with API/automated-browser evidence kept separate.
 
 ## Cleanup and remaining work
 
-Removed the retired prelaunch planning archive, obsolete main integration report, Obsidian workspace metadata and empty gitgraph scratch file. Deleted `main-v1` locally/remotely and both local backup branches. Only `main` remains; history was not rewritten. Current platform docs, installed skills, fixtures, LICENSE/NOTICE and the local upstream reference checkout remain.
+Removed the retired prelaunch planning archive, obsolete main integration report, Obsidian workspace metadata and empty gitgraph scratch file. Deleted `main-v1` locally/remotely and both local backup branches. Only `main` remains; history was not rewritten. Current platform docs, installed skills and fixtures remain.
 
 Production build reports a nonfatal >500 kB main-chunk advisory and dependency compiler-directive warning; Python tests report a dependency deprecation warning. Remote CI is not claimed by this report. PostgreSQL/OAuth deployment acceptance, hard container memory isolation, parser prewarming and performance/security review remain M7 work.
 

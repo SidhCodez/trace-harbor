@@ -8,7 +8,7 @@ Completed locally on 2026-12-27, with one agent. M1 acceptance is satisfied: a r
 - `GET /job/{id}` returns owner-scoped durable state, server timestamps, elapsed seconds, observed stages and sanitized errors. Stages are **clone → extract → export**; no invented AST/history progress.
 - Queued work resumes after restart. Interrupted running work becomes failed with retry guidance. Deleting an active repository and graceful shutdown cancel the worker and await cleanup.
 - Results become visible together with `completed` in one transaction. Invalid output fails before publication; failed reanalysis keeps the previous successful snapshot.
-- The worker invokes pinned `forensic-deepdive==0.10.0` through the public CLI and approved private stdio MCP transport. It runs no repository code and changes no upstream source.
+- The worker invokes pinned `repo-clone==0.10.0` through the public CLI and approved private stdio MCP transport. It runs no repository code and changes no engine source.
 
 The effective extraction sequence is:
 
@@ -16,8 +16,8 @@ The effective extraction sequence is:
 git -c core.hooksPath=/dev/null -c core.fsmonitor=false -c credential.helper= \
     -c protocol.file.allow=never clone --no-local --no-recurse-submodules \
     --single-branch --depth=100 -- https://github.com/<owner>/<repo> <temporary-checkout>
-forensic extract <temporary-checkout> --workers 1
-forensic serve --repo <temporary-checkout>
+repo-clone extract <temporary-checkout> --workers 1
+repo-clone serve --repo <temporary-checkout>
 ```
 
 The last command serves only a private subprocess pipe for public `query_tool`/`archaeology_tool` calls, then exits. It exposes no MCP network listener. Each command has a disposable home; temporary checkouts and homes are removed after success/failure.

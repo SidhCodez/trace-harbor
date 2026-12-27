@@ -1,6 +1,6 @@
 # M3 — Landing, status and overview
 
-Completed 2026-12-27 with one agent. M-1, M0, M1, M2 and M3 are now accepted: **5 of 10 milestones**. M4 onward remains separate work. No commit, deployment, external message or upstream modification was performed.
+Completed 2026-12-27 with one agent. M-1, M0, M1, M2 and M3 are now accepted: **5 of 10 milestones**. M4 onward remains separate work. No commit, deployment, external message or engine modification was performed.
 
 ## Delivered behavior
 

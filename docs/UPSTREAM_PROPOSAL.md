@@ -1,14 +1,14 @@
 # Draft: versioned structured export and progress events
 
-Status: prepared locally; not submitted to upstream. No upstream source was changed.
+Status: prepared locally; not submitted. No engine source was changed.
 
 ## Problem
 
-A hosted wrapper currently must start an isolated stdio MCP server after `forensic extract` to read structured graph data. `forensic query` is Markdown substring search. This is usable with explicit policy permission but requires lifecycle orchestration and many round trips, and some emitted metrics are not present in node properties.
+A hosted wrapper currently must start an isolated stdio MCP server after `repo-clone extract` to read structured graph data. `repo-clone query` is Markdown substring search. This is usable with explicit policy permission but requires lifecycle orchestration and many round trips, and some emitted metrics are not present in node properties.
 
 ## Proposed public contract
 
-A public CLI command such as `forensic export --repo PATH --format json` with a versioned schema:
+A public CLI command such as `repo-clone export --repo PATH --format json` with a versioned schema:
 
 - stable graph node identifiers and relationship endpoints, confidence and evidence;
 - explicit source-definition and synthetic-symbol counts;
@@ -26,4 +26,4 @@ Pinned 0.10.0 fixture: 2 supported files, 3 source definitions, 5 Symbol nodes (
 
 ## Invariants
 
-Retain the five-artifact contract, Endpoint join node, all three confidence tiers, zero-LLM extraction and upstream attribution. This is an additive transport proposal, not replacement extraction logic.
+Retain the five-artifact contract, Endpoint join node, all three confidence tiers, zero-LLM extraction and repo-clone attribution. This is an additive transport proposal, not replacement extraction logic.
