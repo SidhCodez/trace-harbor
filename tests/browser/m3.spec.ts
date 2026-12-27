@@ -198,10 +198,10 @@ test('keyboard skip link and motion preferences work and persist', async ({ page
 })
 
 for (const width of [320, 375, 768, 1366, 1440]) {
-  test(`Dark layout and accessibility at ${width}px`, async ({ page }, testInfo) => {
+  test(`Dark layout and accessibility at ${width}px`, async ({ page, baseURL }, testInfo) => {
     await mockApi(page); await page.setViewportSize({ width, height: width === 1440 ? 1000 : 768 })
     const errors: string[] = []; page.on('pageerror', error => errors.push(error.message))
-    const external: string[] = []; page.on('request', request => { if (!request.url().startsWith('http://127.0.0.1:5173/')) external.push(request.url()) })
+    const external: string[] = []; page.on('request', request => { if (new URL(request.url()).origin !== new URL(baseURL!).origin) external.push(request.url()) })
     for (const [name, url] of [['landing', '/'], ['status', '/jobs/test-job'], ['overview', '/repo/fixture-repo/overview']]) {
       await page.goto(url); await expect(page.locator('h1')).toBeVisible(); await page.evaluate(() => document.fonts.ready)
       await noOverflow(page)
@@ -224,10 +224,10 @@ for (const width of [320, 375, 768, 1366, 1440]) {
   })
 }
 
-test('JavaScript-disabled visits get an honest explanation', async ({ browser }) => {
+test('JavaScript-disabled visits get an honest explanation', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
-  await page.goto('http://127.0.0.1:5173')
+  await page.goto(baseURL!)
   await expect(page.getByText(/Trace Harbor needs JavaScript/)).toBeVisible()
   await context.close()
 })

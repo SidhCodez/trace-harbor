@@ -3,6 +3,7 @@
 import base64
 import hashlib
 import ipaddress
+import re
 import secrets
 import time
 from collections import defaultdict, deque
@@ -16,6 +17,7 @@ from sqlalchemy import delete
 
 from .config import Settings
 from .errors import ApiError
+from .snapshot import safe_text
 from .store import LoginSession, OAuthState, Store, User
 
 COOKIE = "th_session"
@@ -164,15 +166,18 @@ class Auth:
         if (
             not self.settings.github_configured
             or not cookie
+            or not re.fullmatch(r"[A-Za-z0-9_-]{43}", state)
             or not secrets.compare_digest(cookie, state)
         ):
             raise ApiError(400, "INVALID_OAUTH_STATE", "Sign-in expired or could not be verified.")
         with self.store.lock, self.store.sessions.begin() as db:
-            row = db.get(OAuthState, digest(state))
-            if row is None or row.expires < time.time():
+            verifier = db.scalar(
+                delete(OAuthState)
+                .where(OAuthState.digest == digest(state), OAuthState.expires >= time.time())
+                .returning(OAuthState.verifier)
+            )
+            if verifier is None:
                 raise ApiError(400, "INVALID_OAUTH_STATE", "Sign-in expired. Start sign-in again.")
-            verifier = row.verifier
-            db.delete(row)
         try:
             async with httpx.AsyncClient(timeout=15, follow_redirects=False) as client:
                 token_response = await client.post(
@@ -187,7 +192,10 @@ class Auth:
                     },
                 )
                 token_response.raise_for_status()
-                token = token_response.json().get("access_token")
+                token_payload = token_response.json()
+                token = (
+                    token_payload.get("access_token") if isinstance(token_payload, dict) else None
+                )
                 if not isinstance(token, str) or not token:
                     raise ApiError(400, "OAUTH_DENIED", "GitHub did not authorize sign-in.")
                 profile_response = await client.get(
@@ -197,7 +205,16 @@ class Auth:
                 profile = profile_response.json()
         except (httpx.HTTPError, ValueError, KeyError) as exc:
             raise ApiError(502, "GITHUB_UNAVAILABLE", "GitHub sign-in could not finish.") from exc
-        user_id = f"github-{int(profile['id'])}"
+        if (
+            not isinstance(profile, dict)
+            or not isinstance(profile.get("id"), int)
+            or isinstance(profile["id"], bool)
+            or profile["id"] <= 0
+            or not isinstance(profile.get("login"), str)
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", profile["login"])
+        ):
+            raise ApiError(502, "GITHUB_UNAVAILABLE", "GitHub returned an invalid profile.")
+        user_id = f"github-{profile['id']}"
         avatar = profile.get("avatar_url")
         if not isinstance(avatar, str) or not avatar.startswith(
             "https://avatars.githubusercontent.com/"
@@ -246,7 +263,10 @@ class Auth:
                 )
                 result.raise_for_status()
                 rows = result.json()
-                total = int(profile.json().get("public_repos", 0))
+                profile_data = profile.json()
+                total = profile_data.get("public_repos") if isinstance(profile_data, dict) else None
+                if type(total) is not int or total < 0:
+                    raise ValueError("Invalid public repository count")
         except httpx.HTTPStatusError as exc:
             if exc.response.status_code == 401:
                 raise ApiError(401, "GITHUB_SESSION_EXPIRED", "Sign in to GitHub again.") from exc
@@ -257,6 +277,8 @@ class Auth:
             raise ApiError(
                 502, "GITHUB_UNAVAILABLE", "GitHub repositories are unavailable."
             ) from exc
+        if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+            raise ApiError(502, "GITHUB_UNAVAILABLE", "GitHub repositories are unavailable.")
         return {
             "items": [
                 {
@@ -264,10 +286,19 @@ class Auth:
                     "name": row["name"],
                     "fullName": row["full_name"],
                     "url": row["html_url"],
-                    "description": row.get("description"),
+                    "description": safe_text(row.get("description"))
+                    if row.get("description")
+                    else None,
                 }
                 for row in rows
                 if not row.get("private")
+                and isinstance(row.get("id"), int)
+                and isinstance(row.get("name"), str)
+                and isinstance(row.get("full_name"), str)
+                and isinstance(row.get("html_url"), str)
+                and re.fullmatch(
+                    r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", row["html_url"]
+                )
             ],
             "total": total,
             "page": page,

@@ -49,9 +49,11 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
+  placement = "center",
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
+  placement?: "center" | "drawer"
 }) {
   return (
     <DialogPortal>
@@ -59,7 +61,8 @@ function DialogContent({
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-[16px] rounded-cards-elevated border-0 bg-popover p-[24px] text-sm text-popover-foreground duration-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:max-w-sm",
+          "fixed z-50 grid w-full max-w-[calc(100%-2rem)] gap-[16px] rounded-cards-elevated border-0 bg-popover p-[24px] text-sm text-popover-foreground duration-100 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring sm:max-w-sm",
+          placement === "center" && "top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2",
           className
         )}
         {...props}

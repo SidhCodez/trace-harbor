@@ -57,7 +57,7 @@ export function Pagination({ page, total, pageSize, change }: { page: number; to
 }
 
 export function Drawer({ title, description, open, close, children, returnFocus }: { title: string; description: string; open: boolean; close: () => void; children: ReactNode; returnFocus?: () => void }) {
-  return <Dialog open={open} onOpenChange={value => { if (!value) close() }}><DialogContent className="detail-drawer" onCloseAutoFocus={event => { if (returnFocus) { event.preventDefault(); returnFocus() } }}><DialogTitle className="drawer-title">{title}</DialogTitle><DialogDescription>{description}</DialogDescription><div className="drawer-body">{children}</div></DialogContent></Dialog>
+  return <Dialog open={open} onOpenChange={value => { if (!value) close() }}><DialogContent placement="drawer" className="detail-drawer" onCloseAutoFocus={event => { if (returnFocus) { event.preventDefault(); returnFocus() } }}><DialogTitle className="drawer-title">{title}</DialogTitle><DialogDescription>{description}</DialogDescription><div className="drawer-body">{children}</div></DialogContent></Dialog>
 }
 
 export function ConfirmDelete({ title, description, open, close, action, pending, error, returnFocusRef }: { returnFocusRef?: RefObject<HTMLButtonElement | null>; title: string; description: string; open: boolean; close: () => void; action: () => void; pending: boolean; error: unknown }) {

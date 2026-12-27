@@ -231,6 +231,10 @@ class Jobs:
         try:
             if self.analyze:
                 snapshot = await self.analyze(url, progress)
+            elif self.settings.worker_isolation == "linux":
+                from .sandbox import run_isolated
+
+                snapshot = await run_isolated(self.settings, url, progress)
             else:
                 from .engine import analyze_repository
 

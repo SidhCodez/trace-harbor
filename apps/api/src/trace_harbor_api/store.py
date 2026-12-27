@@ -1,12 +1,14 @@
 """Durable owner-scoped metadata and atomic JSON read-model snapshots."""
 
+import fcntl
+import os
 import threading
 import time
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import JSON, Float, ForeignKey, String, create_engine, delete, select
-from sqlalchemy.engine import Engine
+from sqlalchemy import JSON, Float, ForeignKey, String, create_engine, delete, event, select, text
+from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 from sqlalchemy.pool import StaticPool
 
@@ -78,8 +80,49 @@ class Store:
                 path = url.split("///", 1)[-1]
                 Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.engine: Engine = create_engine(url, **options)
+        if url.startswith("sqlite"):
+
+            @event.listens_for(self.engine, "connect")
+            def sqlite_constraints(connection: Any, _record: Any) -> None:
+                connection.execute("PRAGMA foreign_keys=ON")
+                connection.execute("PRAGMA busy_timeout=5000")
+
+        self.runtime_lock: int | Connection | None = None
         self.sessions = sessionmaker(self.engine, expire_on_commit=False)
         self.lock = threading.RLock()
+
+    def acquire_runtime(self) -> None:
+        """Enforce the single-process queue before recovery can touch running jobs."""
+        if self.engine.dialect.name == "postgresql":
+            connection = self.engine.connect()
+            try:
+                if not connection.scalar(text("SELECT pg_try_advisory_lock(742180061)")):
+                    raise RuntimeError("Another Trace Harbor process owns this database")
+                connection.commit()
+                self.runtime_lock = connection
+            except Exception:
+                connection.close()
+                raise
+        elif self.engine.url.database not in {None, ":memory:"}:
+            path = Path(str(self.engine.url.database)).resolve()
+            fd = os.open(str(path) + ".runtime.lock", os.O_CREAT | os.O_RDWR, 0o600)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.runtime_lock = fd
+            except BlockingIOError as exc:
+                os.close(fd)
+                raise RuntimeError("Another Trace Harbor process owns this database") from exc
+
+    def release_runtime(self) -> None:
+        lock, self.runtime_lock = self.runtime_lock, None
+        if isinstance(lock, int):
+            os.close(lock)
+        elif lock is not None:
+            try:
+                lock.execute(text("SELECT pg_advisory_unlock(742180061)"))
+                lock.commit()
+            finally:
+                lock.close()
 
     def initialize(self) -> None:
         Base.metadata.create_all(self.engine)

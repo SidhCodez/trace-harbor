@@ -14,7 +14,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:browser
+      - run: npm run test:browser:production
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -34,3 +34,26 @@ jobs:
       - run: ruff check apps/api
       - run: mypy --config-file apps/api/pyproject.toml apps/api/src
       - run: pytest -c apps/api/pyproject.toml apps/api/tests
+
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: trace_test
+          POSTGRES_PASSWORD: ephemeral_ci_only
+          POSTGRES_DB: trace_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U trace_test -d trace_test"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r apps/api/requirements-dev.txt
+      - run: pytest -c apps/api/pyproject.toml -m postgres apps/api/tests/test_postgres.py
+        env:
+          TEST_POSTGRES_URL: postgresql+psycopg://trace_test:ephemeral_ci_only@127.0.0.1:5432/trace_test

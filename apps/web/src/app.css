@@ -248,7 +248,7 @@ main:focus { outline: none; }
 @keyframes dashflow { to { stroke-dashoffset: -34; } }
 .map-empty-overlay { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background: var(--color-void); padding: 16px 24px; border: 0; border-radius: 24px; }
 .map-bottom { margin: 16px 0 12px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: 12px; }
-.detail-drawer[data-slot=dialog-content] { left: auto; right: 12px; top: 12px; transform: none; translate: none; height: calc(100dvh - 24px); max-width: 580px; width: calc(100vw - 24px); border-radius: 24px; display: flex; flex-direction: column; padding: 28px; gap: 12px; }
+.detail-drawer[data-slot=dialog-content] { left: auto; right: 12px; top: 12px; height: calc(100dvh - 24px); max-width: 580px; width: calc(100vw - 24px); border-radius: 24px; display: flex; flex-direction: column; padding: 28px; gap: 12px; }
 [data-slot=dialog-overlay] { background: rgb(0 0 0 / .92); }
 .drawer-title[data-slot=dialog-title] { font-size: 24px; font-weight: 400; margin-right: 24px; overflow-wrap: anywhere; }
 .drawer-body { flex: 1; min-height: 0; overflow-y: auto; padding-right: 8px; }

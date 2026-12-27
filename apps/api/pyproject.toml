@@ -1,8 +1,8 @@
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 testpaths = ["tests"]
-addopts = "-m 'not engine'"
-markers = ["engine: explicit installed-engine integration; may need parser dependencies"]
+addopts = "-m 'not engine and not sandbox and not postgres'"
+markers = ["engine: explicit installed-engine integration; may need parser dependencies", "sandbox: explicit Linux namespace and cgroup acceptance", "postgres: explicit disposable PostgreSQL acceptance"]
 [tool.ruff]
 target-version = "py312"
 line-length = 100

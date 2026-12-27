@@ -106,17 +106,22 @@ def test_auth_scope_csrf_and_session_cleanup(tmp_path: Path) -> None:
 
 def test_local_session_is_unavailable_to_remote_or_production(tmp_path: Path) -> None:
     real_settings = Settings(
-        database_url=f"sqlite:///{tmp_path / 'other.sqlite3'}", local_mode=True
+        database_url=f"sqlite:///{tmp_path / 'other.sqlite3'}",
+        local_mode=True,
+        worker_isolation="local",
     )
     with TestClient(create_app(real_settings), base_url="http://evil.example") as client:
-        assert client.post("/auth/local", json={}).status_code == 404
-        assert client.get("/session").json()["localMode"] is False
+        assert client.post("/auth/local", json={}).status_code == 400
+        assert client.get("/session").status_code == 400
     production = Settings(
         database_url=f"sqlite:///{tmp_path / 'production.sqlite3'}",
         local_mode=False,
         session_secret="x" * 40,
+        frontend_url="https://example.org",
+        callback_url="https://example.org/api/auth/github/callback",
+        testing=True,
     )
-    with TestClient(create_app(production)) as client:
+    with TestClient(create_app(production), base_url="https://example.org") as client:
         assert client.post("/auth/local", json={}).status_code == 404
 
 

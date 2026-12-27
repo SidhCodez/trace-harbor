@@ -21,6 +21,7 @@
     "smoke:m1": "apps/api/.venv/bin/python scripts/smoke_m1.py",
     "smoke:m2": "apps/api/.venv/bin/python scripts/smoke_m2.py",
     "test:browser": "playwright test --grep-invert @live",
+    "test:browser:production": "TEST_BUILD=production playwright test --grep-invert @live",
     "test:browser:live": "playwright test --grep @live"
   },
   "engines": {

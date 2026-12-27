@@ -5,6 +5,7 @@ import secrets
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
 from typing import Any, Literal, TypedDict
+from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
@@ -43,11 +44,20 @@ def create_app(settings: Settings | None = None, analyze: Analysis | None = None
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         if not settings.local_mode and len(settings.session_secret) < 32:
             raise RuntimeError("Configure SESSION_SECRET or explicitly enable loopback LOCAL_MODE")
-        store.initialize()
-        await jobs.start()
-        yield
-        await jobs.stop()
-        store.engine.dispose()
+        settings.validate_deployment()
+        if settings.worker_isolation == "linux" and not settings.testing:
+            from .sandbox import require_runtime
+
+            require_runtime()
+        try:
+            store.acquire_runtime()
+            store.initialize()
+            await jobs.start()
+            yield
+        finally:
+            await jobs.stop()
+            store.release_runtime()
+            store.engine.dispose()
 
     application = FastAPI(
         title="Trace Harbor",
@@ -104,6 +114,16 @@ def create_app(settings: Settings | None = None, analyze: Analysis | None = None
         request: Request, call_next: Callable[[Request], Awaitable[Response]]
     ) -> Response:
         try:
+            allowed_hosts = {
+                urlsplit(settings.frontend_url).hostname,
+                urlsplit(settings.callback_url).hostname,
+            }
+            if settings.local_mode:
+                allowed_hosts.update({"localhost", "127.0.0.1", "::1"})
+            if settings.testing:
+                allowed_hosts.add("testserver")
+            if request.url.hostname not in allowed_hosts:
+                raise ApiError(400, "HOST_REJECTED", "This request host is not allowed.")
             auth.verify_mutation(request)
             content_length = request.headers.get("content-length")
             if content_length and int(content_length) > 16_384:
@@ -118,12 +138,19 @@ def create_app(settings: Settings | None = None, analyze: Analysis | None = None
             response = JSONResponse(error.payload(), status_code=error.status)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        if not settings.local_mode:
+            response.headers["Strict-Transport-Security"] = "max-age=31536000"
+        if response.status_code == 429:
+            response.headers["Retry-After"] = "60"
         response.headers.setdefault("Cache-Control", "no-store")
         return response
 
     def current_user(request: Request) -> User:
         user = auth.current_user(request)
         assert user is not None
+        auth.rate_limit("read:" + user.id, 240)
         return user
 
     def get_repo(request: Request, repo_id: str) -> Repository:
@@ -183,9 +210,15 @@ def create_app(settings: Settings | None = None, analyze: Analysis | None = None
         return response
 
     @application.get("/auth/github/callback")
-    async def github_callback(request: Request, code: str = "", state: str = "") -> Response:
+    async def github_callback(
+        request: Request,
+        code: str = Query(default="", max_length=512),
+        state: str = Query(default="", max_length=128),
+    ) -> Response:
+        auth.rate_limit(f"callback:{request.client.host if request.client else 'unknown'}", 40)
         user = await auth.finish_oauth(request, code, state)
         response = RedirectResponse(settings.frontend_url, status_code=302)
+        auth.clear_session(request, response)
         auth.set_session(response, user)
         response.delete_cookie(STATE_COOKIE, path="/")
         return response

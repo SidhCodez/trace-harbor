@@ -106,6 +106,9 @@ def worker_environment(worker_home: str) -> dict[str, str]:
     """Do not propagate OAuth, cloud, SSH-agent or LLM credentials into analysis."""
     return {
         "HOME": worker_home,
+        "XDG_CACHE_HOME": "/opt/trace-harbor-parser-cache"
+        if Path("/opt/trace-harbor-parser-cache/ready.json").is_file()
+        else worker_home,
         "TMPDIR": worker_home,
         "PATH": os.defpath,
         "LANG": "C.UTF-8",

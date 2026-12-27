@@ -1,0 +1,17 @@
+# Install as a USER service for a dedicated unprivileged Linux account.
+# Replace /srv paths. A working systemd user manager/cgroup v2 is required.
+[Unit]
+Description=Trace Harbor API and bounded worker queue
+
+[Service]
+Type=simple
+WorkingDirectory=/srv/trace-harbor
+EnvironmentFile=/srv/trace-harbor-config/api.env
+ExecStart=/srv/trace-harbor/apps/api/.venv/bin/uvicorn trace_harbor_api.main:app --app-dir apps/api/src --host 127.0.0.1 --port 8000 --workers 1 --no-access-log --proxy-headers --forwarded-allow-ips=127.0.0.1
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+UMask=0077
+
+[Install]
+WantedBy=default.target

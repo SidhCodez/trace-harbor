@@ -36,7 +36,8 @@ export function AppShell() {
   const previousPath = useRef(location.pathname)
   useEffect(() => {
     const path = location.pathname
-    const title = path === '/' ? 'Analyze' : path.startsWith('/jobs/') ? 'Analysis status' : path.endsWith('/overview') ? 'Repository overview' : 'Explore'
+    const titles: Record<string, string> = { signin: 'Sign in', about: 'About', account: 'Account', overview: 'Repository overview', map: 'Architecture map', hotpaths: 'Hotpaths', archaeology: 'Archaeology', explorer: 'File explorer', brief: 'AI Brief' }
+    const title = path === '/' ? 'Analyze' : path.startsWith('/jobs/') ? 'Analysis status' : titles[path.split('/').at(-1) || ''] || 'Explore'
     document.title = `${title} · Trace Harbor`
     if (path !== previousPath.current) {
       document.getElementById('main')?.focus({ preventScroll: true })

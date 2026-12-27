@@ -1,14 +1,14 @@
 # Milestone status and working mode
 
-Updated 2026-12-27 after M6 acceptance. Single-agent mode continues.
+Updated 2026-12-27 after M7 implementation. Single-agent mode continues.
 
 ## Working mode
 
-Use one agent only, including reviews. Do not spawn or resume sub-agents. Work on one explicitly selected milestone per task, verify its acceptance criteria, report remaining gaps, then stop. User preference overrides any installed skill's delegation requirement. Do not interpret existing implementation of later milestones as authorization to continue those milestones in the next task.
+Use one agent only, including reviews. Do not spawn or resume sub-agents. The latest user instruction authorizes completing M7 and M8 together. Keep separate milestone commits and report any acceptance blocked by external configuration. User preference overrides any installed skill's delegation requirement. Do not interpret existing implementation of later milestones as authorization to continue those milestones in the next task.
 
 ## Commit policy
 
-`main` is the active platform branch. The accumulated work through M5 is committed as one baseline checkpoint. From M6 onward, finish each requested milestone, run its checks and single-agent review, update its report/decision/status records, then create one milestone commit before handing it back. Unrelated working files and local runtime data stay outside commits. Milestone scope remains one task at a time.
+`main` is the active platform branch. The accumulated work through M5 is committed as one baseline checkpoint. From M6 onward, finish each requested milestone, run its checks and single-agent review, update its report/decision/status records, then create one milestone commit before handing it back. Unrelated working files and local runtime data stay outside commits. The current task groups M7 and M8 at the user's request; commit them separately.
 
 ## Acceptance status
 
@@ -24,7 +24,7 @@ Use one agent only, including reviews. Do not spawn or resume sub-agents. Work o
 | M4 Architecture map | Signed off | Bounded graph, cancellable cached worker layout, exact local filters, paginated details, keyboard/focus, 300-node pan/zoom, responsive fit and reduced motion verified. Real HTTP fixture comparison and real-engine integration passed. See M4_REPORT.md. |
 | M5 Hotpaths/history/explorer | Signed off | Actual definition confidence, bounded table/drawer lists, history scope/coverage, honest missing states, lazy keyboard tree and responsive accessibility verified. BrowserSkill in Brave compared eight live API projections to saved evidence and tested blocked-request recovery. See M5_REPORT.md. |
 | M6 AI brief | Signed off | GFM tables, explicit confidence tags, exact original-text copy/fallback, safe generated-shim bundle, capture provenance and honest states verified. 109 backend, 47 unit and 50 browser checks passed; Brave download cancellation is disclosed separately. See M6_REPORT.md. |
-| M7 Hardening | Partial | Ownership, rate/daily limits, cleanup and subprocess tests pass. OAuth and PostgreSQL external verification, real browser accessibility, production hard memory ceiling and final security review remain. |
+| M7 Hardening | Implemented; external acceptance pending | Real namespace/cgroup/tmpfs and offline parser tests, PostgreSQL acceptance, OAuth contract tests, production browser/security review and live isolated HTTP job pass. Real GitHub OAuth still needs user credentials and consent. See M7_REPORT.md. |
 | M8 Upstream | Draft only | Local export/progress proposal exists; no upstream issue/PR submitted. |
 
 **Fully signed off: 8 of 10 (M-1, M0, M1, M2, M3, M4, M5, M6).** M7 and M8 remain.
@@ -56,4 +56,4 @@ The Dala-inspired dark visual contract supersedes Slush. Existing screens share 
 
 ## Recommended next task
 
-M7 only, when requested: audit resource isolation, authentication/ownership, limits/deletion, accessibility and performance. Verify GitHub OAuth and PostgreSQL in an explicitly configured environment; establish hard production memory/disk/CPU ceilings and parser prewarming. Retain the existing single-agent, one-milestone, one-commit workflow. Do not execute M7 or submit upstream proposals during M6.
+Finish live OAuth acceptance after the user configures apps/api/.env; continue M8 upstream tracking in this already-authorized task. Retain one agent and separate milestone commits.

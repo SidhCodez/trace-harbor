@@ -1,0 +1,23 @@
+# Replace domain and paths; validate with caddy validate before using.
+# Deliberately no access log: OAuth callback query strings contain temporary codes.
+trace.example.org {
+    encode zstd gzip
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https://avatars.githubusercontent.com; connect-src 'self'; worker-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://github.com"
+    }
+    handle_path /api/* {
+        reverse_proxy 127.0.0.1:8000
+    }
+    handle {
+        root * /srv/trace-harbor/apps/web/dist
+        route {
+            try_files {path} /index.html
+            header /index.html Cache-Control "no-cache"
+        }
+        file_server
+    }
+}
