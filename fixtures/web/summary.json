@@ -1,0 +1,56 @@
+{
+  "repo": {
+    "id": "fixture-repo",
+    "url": "",
+    "owner": "fixtures",
+    "name": "tiny-python",
+    "defaultBranch": "main",
+    "analyzedCommit": "82ab361b3724d62f40b27f43d8725da4f4344ddc",
+    "analyzedAt": "2026-12-27",
+    "engineVersion": "0.10.0",
+    "origin": "fixture",
+    "historyLimit": 3,
+    "historyTruncated": false,
+    "historyLimitKind": "fixture_commits"
+  },
+  "stats": {
+    "supportedSourceFiles": 2,
+    "sourceDefinitions": 3,
+    "graphSymbolNodes": 5,
+    "commits": 3,
+    "languages": [
+      {
+        "name": "python",
+        "count": 2
+      }
+    ],
+    "unsupportedFiles": 1
+  },
+  "confidence": {
+    "EXTRACTED": 16,
+    "INFERRED": 1,
+    "AMBIGUOUS": 0
+  },
+  "topHotpaths": [
+    {
+      "id": "symbol_68b152b65b0e2708999ef114",
+      "name": "greet",
+      "path": "src/helpers.py",
+      "language": "python",
+      "callers": 1,
+      "confidence": {
+        "EXTRACTED": 1,
+        "INFERRED": 0,
+        "AMBIGUOUS": 0
+      }
+    }
+  ],
+  "warnings": [
+    "Saved engine fixture, not a live repository analysis.",
+    "File history was saved for helpers.py only.",
+    "Two fixture display names share one synthetic identity; graph ownership groups them differently from the Markdown contributor table.",
+    "1 relationships have endpoints outside the exported code view.",
+    "Confidence totals include history relationships; the map shows code relationships.",
+    "Inventory files without an exported File node may be unsupported, ignored, or outside parser coverage."
+  ]
+}

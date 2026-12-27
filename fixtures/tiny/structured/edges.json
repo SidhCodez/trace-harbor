@@ -1,0 +1,414 @@
+{
+  "cypher": "MATCH (a)-[r]->(b) RETURN label(a), label(b), r",
+  "rows": [
+    [
+      "File",
+      "Module",
+      {
+        "_SRC": {
+          "offset": 1,
+          "table": 0
+        },
+        "_DST": {
+          "offset": 0,
+          "table": 2
+        },
+        "_LABEL": "IMPORTS",
+        "_ID": {
+          "offset": 0,
+          "table": 10
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "tree-sitter",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "File",
+      "Symbol",
+      {
+        "_SRC": {
+          "offset": 0,
+          "table": 0
+        },
+        "_DST": {
+          "offset": 0,
+          "table": 1
+        },
+        "_LABEL": "DEFINES",
+        "_ID": {
+          "offset": 0,
+          "table": 16
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "synthetic-module-scope",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "File",
+      "Symbol",
+      {
+        "_SRC": {
+          "offset": 0,
+          "table": 0
+        },
+        "_DST": {
+          "offset": 2,
+          "table": 1
+        },
+        "_LABEL": "DEFINES",
+        "_ID": {
+          "offset": 1,
+          "table": 16
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "tree-sitter",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "File",
+      "Symbol",
+      {
+        "_SRC": {
+          "offset": 0,
+          "table": 0
+        },
+        "_DST": {
+          "offset": 3,
+          "table": 1
+        },
+        "_LABEL": "DEFINES",
+        "_ID": {
+          "offset": 2,
+          "table": 16
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "tree-sitter",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "File",
+      "Symbol",
+      {
+        "_SRC": {
+          "offset": 1,
+          "table": 0
+        },
+        "_DST": {
+          "offset": 1,
+          "table": 1
+        },
+        "_LABEL": "DEFINES",
+        "_ID": {
+          "offset": 3,
+          "table": 16
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "synthetic-module-scope",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "File",
+      "Symbol",
+      {
+        "_SRC": {
+          "offset": 1,
+          "table": 0
+        },
+        "_DST": {
+          "offset": 4,
+          "table": 1
+        },
+        "_LABEL": "DEFINES",
+        "_ID": {
+          "offset": 4,
+          "table": 16
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "tree-sitter",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "File",
+      "Commit",
+      {
+        "_SRC": {
+          "offset": 0,
+          "table": 0
+        },
+        "_DST": {
+          "offset": 0,
+          "table": 3
+        },
+        "_LABEL": "TOUCHED_BY_COMMIT",
+        "_ID": {
+          "offset": 0,
+          "table": 20
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "git-log-name-only",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "File",
+      "Commit",
+      {
+        "_SRC": {
+          "offset": 0,
+          "table": 0
+        },
+        "_DST": {
+          "offset": 1,
+          "table": 3
+        },
+        "_LABEL": "TOUCHED_BY_COMMIT",
+        "_ID": {
+          "offset": 1,
+          "table": 20
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "git-log-name-only",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "File",
+      "Commit",
+      {
+        "_SRC": {
+          "offset": 0,
+          "table": 0
+        },
+        "_DST": {
+          "offset": 2,
+          "table": 3
+        },
+        "_LABEL": "TOUCHED_BY_COMMIT",
+        "_ID": {
+          "offset": 2,
+          "table": 20
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "git-log-name-only",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "File",
+      "Commit",
+      {
+        "_SRC": {
+          "offset": 1,
+          "table": 0
+        },
+        "_DST": {
+          "offset": 0,
+          "table": 3
+        },
+        "_LABEL": "TOUCHED_BY_COMMIT",
+        "_ID": {
+          "offset": 3,
+          "table": 20
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "git-log-name-only",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "File",
+      "Commit",
+      {
+        "_SRC": {
+          "offset": 1,
+          "table": 0
+        },
+        "_DST": {
+          "offset": 1,
+          "table": 3
+        },
+        "_LABEL": "TOUCHED_BY_COMMIT",
+        "_ID": {
+          "offset": 4,
+          "table": 20
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "git-log-name-only",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "File",
+      "Commit",
+      {
+        "_SRC": {
+          "offset": 1,
+          "table": 0
+        },
+        "_DST": {
+          "offset": 2,
+          "table": 3
+        },
+        "_LABEL": "TOUCHED_BY_COMMIT",
+        "_ID": {
+          "offset": 5,
+          "table": 20
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "git-log-name-only",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "File",
+      "File",
+      {
+        "_SRC": {
+          "offset": 0,
+          "table": 0
+        },
+        "_DST": {
+          "offset": 1,
+          "table": 0
+        },
+        "_LABEL": "CO_CHANGES_WITH",
+        "_ID": {
+          "offset": 0,
+          "table": 24
+        },
+        "confidence": "INFERRED",
+        "evidence": "touched-by-commit-join",
+        "via": null,
+        "frequency": 3.0,
+        "endpoint": null
+      }
+    ],
+    [
+      "Commit",
+      "Author",
+      {
+        "_SRC": {
+          "offset": 0,
+          "table": 3
+        },
+        "_DST": {
+          "offset": 0,
+          "table": 4
+        },
+        "_LABEL": "AUTHORED_BY",
+        "_ID": {
+          "offset": 0,
+          "table": 22
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "git-log",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "Commit",
+      "Author",
+      {
+        "_SRC": {
+          "offset": 1,
+          "table": 3
+        },
+        "_DST": {
+          "offset": 0,
+          "table": 4
+        },
+        "_LABEL": "AUTHORED_BY",
+        "_ID": {
+          "offset": 1,
+          "table": 22
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "git-log",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "Commit",
+      "Author",
+      {
+        "_SRC": {
+          "offset": 2,
+          "table": 3
+        },
+        "_DST": {
+          "offset": 0,
+          "table": 4
+        },
+        "_LABEL": "AUTHORED_BY",
+        "_ID": {
+          "offset": 2,
+          "table": 22
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "git-log",
+        "via": null,
+        "frequency": null,
+        "endpoint": null
+      }
+    ],
+    [
+      "Symbol",
+      "Symbol",
+      {
+        "_SRC": {
+          "offset": 4,
+          "table": 1
+        },
+        "_DST": {
+          "offset": 2,
+          "table": 1
+        },
+        "_LABEL": "CALLS",
+        "_ID": {
+          "offset": 0,
+          "table": 8
+        },
+        "confidence": "EXTRACTED",
+        "evidence": "import",
+        "via": "bare",
+        "frequency": null,
+        "endpoint": null
+      }
+    ]
+  ],
+  "row_count": 17
+}

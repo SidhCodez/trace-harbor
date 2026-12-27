@@ -1,0 +1,86 @@
+{
+  "cypher": "MATCH (n:Symbol) RETURN n",
+  "rows": [
+    [
+      {
+        "_ID": {
+          "offset": 0,
+          "table": 1
+        },
+        "_LABEL": "Symbol",
+        "node_id": "module:src/helpers.py:<module>",
+        "qualified_name": "src/helpers.py::<module>",
+        "kind": "module",
+        "file_path": "src/helpers.py",
+        "line_start": 0,
+        "line_end": 0,
+        "signature": ""
+      }
+    ],
+    [
+      {
+        "_ID": {
+          "offset": 1,
+          "table": 1
+        },
+        "_LABEL": "Symbol",
+        "node_id": "module:src/main.py:<module>",
+        "qualified_name": "src/main.py::<module>",
+        "kind": "module",
+        "file_path": "src/main.py",
+        "line_start": 0,
+        "line_end": 0,
+        "signature": ""
+      }
+    ],
+    [
+      {
+        "_ID": {
+          "offset": 2,
+          "table": 1
+        },
+        "_LABEL": "Symbol",
+        "node_id": "function:src/helpers.py:greet",
+        "qualified_name": "src/helpers.py::greet",
+        "kind": "function",
+        "file_path": "src/helpers.py",
+        "line_start": 0,
+        "line_end": 0,
+        "signature": ""
+      }
+    ],
+    [
+      {
+        "_ID": {
+          "offset": 3,
+          "table": 1
+        },
+        "_LABEL": "Symbol",
+        "node_id": "function:src/helpers.py:unused",
+        "qualified_name": "src/helpers.py::unused",
+        "kind": "function",
+        "file_path": "src/helpers.py",
+        "line_start": 3,
+        "line_end": 3,
+        "signature": ""
+      }
+    ],
+    [
+      {
+        "_ID": {
+          "offset": 4,
+          "table": 1
+        },
+        "_LABEL": "Symbol",
+        "node_id": "function:src/main.py:main",
+        "qualified_name": "src/main.py::main",
+        "kind": "function",
+        "file_path": "src/main.py",
+        "line_start": 2,
+        "line_end": 2,
+        "signature": ""
+      }
+    ]
+  ],
+  "row_count": 5
+}

@@ -1,0 +1,54 @@
+                                                                                
+ Usage: forensic extract [OPTIONS] {path}                                       
+                                                                                
+ Run the full forensic deep-dive pipeline.                                      
+                                                                                
+╭─ Arguments ──────────────────────────────────────────────────────────────────╮
+│ *    path      <path>  Repo root to analyze. [required]                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --output                                  <path>  Where to write artifacts   │
+│                                                   (default:                  │
+│                                                   <repo>/docs/codebase).     │
+│ --force             --no-force            <bool>  Ignore cache, regenerate.  │
+│                                                   [default: no-force]        │
+│ --workers                                 <int>   DEC-035: parse worker      │
+│                                                   count (default             │
+│                                                   min(cpu-1,16); 1 =         │
+│                                                   serial).                   │
+│ --legacy-repomix                          <bool>  DEC-017: also run Repomix  │
+│                                                   flatten (demoted to opt-in │
+│                                                   in v0.2).                  │
+│ --refresh-shims                           <bool>  DEC-091: rewrite STALE     │
+│                                                   Deepdive-generated shims   │
+│                                                   (CLAUDE.md etc.);          │
+│                                                   hand-edited files are      │
+│                                                   never touched.             │
+│ --emit-vault                              <bool>  DEC-094: also emit an      │
+│                                                   Obsidian vault             │
+│                                                   (frontmatter + wikilinks + │
+│                                                   MOC) under                 │
+│                                                   <output>/vault/.           │
+│ --semantic                                <bool>  DEC-042: build offline     │
+│                                                   ONNX embeddings for hybrid │
+│                                                   NL query (needs the  extra │
+│                                                   + a local model).          │
+│ --timings                                 <bool>  DEC-113: print per-phase   │
+│                                                   wall clock (with           │
+│                                                   sub-steps) after the       │
+│                                                   summary.                   │
+│ --local             --no-local            <bool>  Use Ollama/LM Studio       │
+│                                                   (v0.2).                    │
+│                                                   [default: no-local]        │
+│ --with-graphiti     --no-with-graphiti    <bool>  Enable temporal KG (v0.2). │
+│                                                   [default:                  │
+│                                                   no-with-graphiti]          │
+│ --fast              --no-fast             <bool>  Use yek instead of Repomix │
+│                                                   (v0.2).                    │
+│                                                   [default: no-fast]         │
+│ --stage                                   <str>   Run only one stage:        │
+│                                                   inventory|static|flatten|… │
+│ --help                                    <bool>  Show this message and      │
+│                                                   exit.                      │
+╰──────────────────────────────────────────────────────────────────────────────╯
+

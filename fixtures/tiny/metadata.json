@@ -1,0 +1,14 @@
+{
+  "origin": "locally authored synthetic fixture",
+  "engineVersion": "0.10.0",
+  "capturedAt": "2026-12-27",
+  "supportedSourceFiles": 2,
+  "sourceDefinitions": 3,
+  "graphSymbolNodes": 5,
+  "nonMergeCommits": 3,
+  "graphRelationships": 17,
+  "confidenceCounts": {"EXTRACTED": 16, "INFERRED": 1, "AMBIGUOUS": 0},
+  "binaryGraphBytesAfterReanalysis": 5992448,
+  "binaryGraphRetained": false,
+  "privacy": "Email fields omitted from saved JSON; Original temporary graph removed after inspection."
+}

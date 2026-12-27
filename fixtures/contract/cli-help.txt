@@ -1,0 +1,51 @@
+                                                                                
+ Usage: forensic [OPTIONS] COMMAND [ARGS]...                                    
+                                                                                
+ Forensic deep-dive of any codebase. Produces 5 durable markdown artifacts.     
+                                                                                
+╭─ Options ────────────────────────────────────────────────────────────────────╮
+│ --version                          <bool>  Print version and exit.           │
+│ --plain,--no-color      --color    <bool>  Disable colour/styling (also      │
+│                                            honours NO_COLOR and non-TTY      │
+│                                            auto-detect).                     │
+│                                            [default: color]                  │
+│ --install-completion               <bool>  Install completion for the        │
+│                                            current shell.                    │
+│ --show-completion                  <bool>  Show completion for the current   │
+│                                            shell, to copy it or customize    │
+│                                            the installation.                 │
+│ --help                             <bool>  Show this message and exit.       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+╭─ Commands ───────────────────────────────────────────────────────────────────╮
+│ version     Print version and exit.                                          │
+│ info        Show the banner + a data-driven capability panel (artifacts,     │
+│             protocols, MCP tools,                                            │
+│             the confidence legend). A CLI convenience — not a 6th artifact   │
+│             or 10th MCP tool.                                                │
+│ extract     Run the full forensic deep-dive pipeline.                        │
+│ update      Incrementally refresh artifacts. v0.1: re-runs extract with      │
+│             --force.                                                         │
+│ query       Grep the generated artifacts for *question*. v0.1: substring     │
+│             match.                                                           │
+│ repl        Interactive query REPL over one held-open graph store (DEC-099,  │
+│             v0.9).                                                           │
+│ browse      Full-screen terminal graph browser (DEC-100, v0.9) — the         │
+│             loopback-free                                                    │
+│             sibling of `serve --ui`.                                         │
+│ onboard     Guided setup: analyze a repo, then wire it up as an MCP server   │
+│             (DEC-101, v0.9).                                                 │
+│ trace       Trace a cross-stack feature slice: frontend call -> Endpoint ->  │
+│             handler -> tail                                                  │
+│             (DEC-052). A confidence-coloured tree on a TTY; plain JSON with  │
+│             ``--json`` or when piped.                                        │
+│ diagram     Regenerate ARCHITECTURE.md: the system-level cross-boundary view │
+│             (DEC-090).                                                       │
+│ mcp-config  Print the MCP client config snippet that wires this repo as a    │
+│             server (DEC-091).                                                │
+│ graph       Render a bounded Mermaid diagram of the code graph (DEC-039).    │
+│ list        List repos in the multi-repo registry (DEC-018).                 │
+│ serve       Serve the graph: MCP stdio (default), or the Sigma.js explorer   │
+│             via ``--ui``.                                                    │
+│ insights    Manage the durable agent-insight store (lane iii).               │
+╰──────────────────────────────────────────────────────────────────────────────╯
+

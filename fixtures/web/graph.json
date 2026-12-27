@@ -1,0 +1,144 @@
+{
+  "nodes": [
+    {
+      "id": "file_1ba52bbd54b0d0cfad2be0af",
+      "kind": "File",
+      "name": "src/helpers.py",
+      "path": "src/helpers.py",
+      "language": "python",
+      "centrality": null,
+      "symbolKind": null,
+      "lineStart": null,
+      "lineEnd": null
+    },
+    {
+      "id": "file_2e5ad92c43aa96cc3a9cef6c",
+      "kind": "File",
+      "name": "src/main.py",
+      "path": "src/main.py",
+      "language": "python",
+      "centrality": null,
+      "symbolKind": null,
+      "lineStart": null,
+      "lineEnd": null
+    },
+    {
+      "id": "symbol_65dcbb60d27e33e75014a00f",
+      "kind": "Symbol",
+      "name": "src/helpers.py::<module>",
+      "path": "src/helpers.py",
+      "language": null,
+      "centrality": null,
+      "symbolKind": "module",
+      "lineStart": 0,
+      "lineEnd": 0
+    },
+    {
+      "id": "symbol_68b152b65b0e2708999ef114",
+      "kind": "Symbol",
+      "name": "src/helpers.py::greet",
+      "path": "src/helpers.py",
+      "language": null,
+      "centrality": null,
+      "symbolKind": "function",
+      "lineStart": 0,
+      "lineEnd": 0
+    },
+    {
+      "id": "symbol_80a401ec588c5effbe4f9e49",
+      "kind": "Symbol",
+      "name": "src/helpers.py::unused",
+      "path": "src/helpers.py",
+      "language": null,
+      "centrality": null,
+      "symbolKind": "function",
+      "lineStart": 3,
+      "lineEnd": 3
+    },
+    {
+      "id": "symbol_e909a4b9dd205e5be70aa434",
+      "kind": "Symbol",
+      "name": "src/main.py::<module>",
+      "path": "src/main.py",
+      "language": null,
+      "centrality": null,
+      "symbolKind": "module",
+      "lineStart": 0,
+      "lineEnd": 0
+    },
+    {
+      "id": "symbol_f9b0923bae32ecf73492df11",
+      "kind": "Symbol",
+      "name": "src/main.py::main",
+      "path": "src/main.py",
+      "language": null,
+      "centrality": null,
+      "symbolKind": "function",
+      "lineStart": 2,
+      "lineEnd": 2
+    }
+  ],
+  "edges": [
+    {
+      "id": "edge_80edbca43b1857eea88ba20a_0",
+      "source": "file_1ba52bbd54b0d0cfad2be0af",
+      "target": "symbol_65dcbb60d27e33e75014a00f",
+      "kind": "DEFINES",
+      "confidence": "EXTRACTED",
+      "evidence": "synthetic-module-scope"
+    },
+    {
+      "id": "edge_159b057bb96223a3217dabd5_0",
+      "source": "file_1ba52bbd54b0d0cfad2be0af",
+      "target": "symbol_68b152b65b0e2708999ef114",
+      "kind": "DEFINES",
+      "confidence": "EXTRACTED",
+      "evidence": "tree-sitter"
+    },
+    {
+      "id": "edge_191381b22d6ca49b32b2f31b_0",
+      "source": "file_1ba52bbd54b0d0cfad2be0af",
+      "target": "symbol_80a401ec588c5effbe4f9e49",
+      "kind": "DEFINES",
+      "confidence": "EXTRACTED",
+      "evidence": "tree-sitter"
+    },
+    {
+      "id": "edge_d5b558ec6bbfd677708cc1ae_0",
+      "source": "file_2e5ad92c43aa96cc3a9cef6c",
+      "target": "symbol_e909a4b9dd205e5be70aa434",
+      "kind": "DEFINES",
+      "confidence": "EXTRACTED",
+      "evidence": "synthetic-module-scope"
+    },
+    {
+      "id": "edge_b75db8eaf1540f992442b80e_0",
+      "source": "file_2e5ad92c43aa96cc3a9cef6c",
+      "target": "symbol_f9b0923bae32ecf73492df11",
+      "kind": "DEFINES",
+      "confidence": "EXTRACTED",
+      "evidence": "tree-sitter"
+    },
+    {
+      "id": "edge_e9d99ddefee81a519dfd6ff2_0",
+      "source": "file_1ba52bbd54b0d0cfad2be0af",
+      "target": "file_2e5ad92c43aa96cc3a9cef6c",
+      "kind": "CO_CHANGES_WITH",
+      "confidence": "INFERRED",
+      "evidence": "touched-by-commit-join"
+    },
+    {
+      "id": "edge_d56079ea216d71a57ddbd2cf_0",
+      "source": "symbol_f9b0923bae32ecf73492df11",
+      "target": "symbol_68b152b65b0e2708999ef114",
+      "kind": "CALLS",
+      "confidence": "EXTRACTED",
+      "evidence": "import"
+    }
+  ],
+  "nodeLimit": 300,
+  "edgeLimit": 2000,
+  "totalNodes": 7,
+  "totalEdges": 7,
+  "truncated": false
+}
