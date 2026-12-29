@@ -2,7 +2,7 @@
 
 A web platform layer powered by repo-clone. The extraction and graph analysis engine is repo-clone. Our contribution is the FastAPI web platform and React interface.
 
-**Accepted milestones: M-1, M0, M1, M2, M3, M4, M5 and M6 (8 of 10).** The engine contract, foundations, local runner, stored read model, Landing, Status, Overview, Architecture Map, Hotpaths, Archaeology and Explorer are verified. AI Brief/Mental Model, exact-text copy and the generated-file bundle are also verified. Work proceeds one milestone at a time with one agent.
+**Completed milestones: M-1, M0, M1, M2, M3, M4, M5, M6 and M8 (9 of 10).** The engine contract, foundations, local runner, stored read model, Landing, Status, Overview, Architecture Map, Hotpaths, Archaeology, Explorer, AI Brief/Mental Model, artifact delivery and upstream engine proposals are complete. M7 hardening is implemented and locally verified; only live GitHub OAuth acceptance awaits user-configured credentials. Work proceeds one milestone at a time with one agent.
 
 The current visual direction is the dark constellation reference in [DESIGN.md](DESIGN.md): black canvas, local Inter, violet actions and an original rotating 3D particle brain. M4 through M6 preserve this design and the hero animation.
 
