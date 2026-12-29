@@ -45,7 +45,7 @@ Vercel hosts only the static Vite frontend from `apps/web/dist`; the FastAPI API
 
 1. In Vercel, keep the project **Root Directory** at the repository root (not `apps/web`).
 2. Deploy the FastAPI API separately using the environment variables in `apps/api/.env.example` and the deployment examples in `deploy/`. Set `FRONTEND_URL` to the Vercel deployment origin and `GITHUB_CALLBACK_URL` to `<origin>/api/auth/github/callback`.
-3. In Vercel Project Settings → Environment Variables, set `TRACE_HARBOR_API_ORIGIN` to the API's HTTPS origin (no path or credentials), then redeploy.
+3. In Vercel Project Settings → Environment Variables, set `TRACE_HARBOR_API_ORIGIN` to the API's HTTPS origin (no path or credentials), then redeploy. If the upstream is a tunnel that requires its own hostname, also set `TRACE_HARBOR_API_PRESERVE_HOST=false` and have the tunnel send your Vercel hostname to the API (for `cloudflared`: `--http-host-header <vercel-domain>`).
 4. In the GitHub OAuth App, set the callback URL to `https://<vercel-domain>/api/auth/github/callback`. Keep the OAuth client secret on the API host only; never add it to Vercel or any `VITE_` variable.
 
 Without `TRACE_HARBOR_API_ORIGIN`, `/api/session` returns a JSON `503 API_NOT_CONFIGURED` response and the UI shows an explanatory connection error. The SPA rewrite excludes `/api/*` so HTML is never returned in place of an API response. Vercel environment variables beginning with `VITE_` are embedded in the public browser bundle; only publish non-secret values there.

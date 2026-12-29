@@ -8,3 +8,11 @@ deploy
 tests
 .agents
 skills-lock.json
+.env
+.env.*
+.mypy_cache
+.ruff_cache
+.pytest_cache
+.aws
+.codex
+apps/web/dist

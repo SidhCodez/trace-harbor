@@ -47,6 +47,7 @@ function readBody(req) {
  * Same-origin proxy for the separately hosted FastAPI service.
  * Vercel serves the SPA only; this function forwards /api/* without stripping
  * the browser Host header, so the API's host/origin checks and cookies work.
+ * Set TRACE_HARBOR_API_PRESERVE_HOST=false when a tunnel requires its own host.
  */
 module.exports = async function handler(req, res) {
   const configured = (process.env.TRACE_HARBOR_API_ORIGIN || '').trim().replace(/\/+$/, '')
@@ -87,7 +88,13 @@ module.exports = async function handler(req, res) {
   const upstreamPath = incoming.pathname.replace(/^\/api(?=\/|$)/, '') || '/'
   const headers = { ...req.headers }
   headers['accept-encoding'] = 'identity'
-  if (req.headers.host) headers.host = req.headers.host
+  const preserveHost =
+    (process.env.TRACE_HARBOR_API_PRESERVE_HOST || 'true').trim().toLowerCase() !== 'false'
+  if (preserveHost) {
+    if (req.headers.host) headers.host = req.headers.host
+  } else {
+    headers.host = origin.host
+  }
   delete headers.connection
   delete headers['transfer-encoding']
   delete headers['content-length']

@@ -5,6 +5,7 @@
   "buildCommand": "npm run build -w @trace-harbor/web",
   "outputDirectory": "apps/web/dist",
   "rewrites": [
+    { "source": "/api/:path*", "destination": "/api/[...path]" },
     { "source": "/((?!api(?:/|$)).*)", "destination": "/index.html" }
   ]
 }
