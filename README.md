@@ -2,7 +2,7 @@
 
 A web platform layer powered by repo-clone. The extraction and graph analysis engine is repo-clone. Our contribution is the FastAPI web platform and React interface.
 
-**Completed milestones: M-1, M0, M1, M2, M3, M4, M5, M6 and M8 (9 of 10).** The engine contract, foundations, local runner, stored read model, Landing, Status, Overview, Architecture Map, Hotpaths, Archaeology, Explorer, AI Brief/Mental Model, artifact delivery and upstream engine proposals are complete. M7 hardening is implemented and locally verified; only live GitHub OAuth acceptance awaits user-configured credentials. Work proceeds one milestone at a time with one agent.
+**Completed milestones: M-1, M0, M1, M2, M3, M4, M5, M6, M7 and M8 (10 of 10).** The engine contract, foundations, local runner, stored read model, Landing, Status, Overview, Architecture Map, Hotpaths, Archaeology, Explorer, AI Brief/Mental Model, artifact delivery, hardening and upstream engine proposals are complete. Live GitHub OAuth consent and public repository listing were verified locally; no public deployment is claimed. Work proceeds one milestone at a time with one agent.
 
 The current visual direction is the dark constellation reference in [DESIGN.md](DESIGN.md): black canvas, local Inter, violet actions and an original rotating 3D particle brain. M4 through M6 preserve this design and the hero animation.
 
@@ -50,4 +50,4 @@ Vercel hosts only the static Vite frontend from `apps/web/dist`; the FastAPI API
 
 Without `TRACE_HARBOR_API_ORIGIN`, `/api/session` returns a JSON `503 API_NOT_CONFIGURED` response and the UI shows an explanatory connection error. The SPA rewrite excludes `/api/*` so HTML is never returned in place of an API response. Vercel environment variables beginning with `VITE_` are embedded in the public browser bundle; only publish non-secret values there.
 
-The worker uses the public CLI and the user-approved private MCP subprocess transport under SEC-6. M7 adds real Linux isolation, read-only parser prewarming, single-process database ownership, OAuth response/state/session checks and a tested PostgreSQL path. Local tests passed; live GitHub OAuth still requires credentials and browser consent. The app remains on SQLite locally. Not every hosted topology has been validated; see the deployment documentation in the local working tree.
+The worker uses the public CLI and the user-approved private MCP subprocess transport under SEC-6. M7 adds real Linux isolation, read-only parser prewarming, single-process database ownership, OAuth response/state/session checks and a tested PostgreSQL path. Local tests and live GitHub OAuth consent/repository listing passed; no public deployment is claimed. The app remains on SQLite locally. Not every hosted topology has been validated; see the deployment documentation in the local working tree.
