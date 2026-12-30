@@ -221,6 +221,8 @@ def android_worker_environment(
         "PYTHONDONTWRITEBYTECODE": "1",
         "PYTHONPATH": str(ROOT / "apps/api/src"),
         "TRACE_HARBOR_MEMORY_LIMIT_BYTES": str(settings.worker_memory_mb * 1024**2),
+        # Android's arm64 loader rejects LadybugDB's 8 TiB virtual-memory reservation.
+        "TRACE_HARBOR_ANDROID_DB_SIZE": str(1024**3),
     }
     if re.fullmatch(r"[0-9a-f]{32}", token):
         env["TRACE_HARBOR_JOB_TOKEN"] = token

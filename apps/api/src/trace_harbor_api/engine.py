@@ -131,6 +131,9 @@ def worker_environment(worker_home: str) -> dict[str, str]:
     memory_limit = os.getenv("TRACE_HARBOR_MEMORY_LIMIT_BYTES", "")
     if memory_limit.isdigit():
         env["TRACE_HARBOR_MEMORY_LIMIT_BYTES"] = memory_limit
+    database_limit = os.getenv("TRACE_HARBOR_ANDROID_DB_SIZE", "")
+    if database_limit.isdigit() and int(database_limit) > 0:
+        env["TRACE_HARBOR_ANDROID_DB_SIZE"] = database_limit
     token = os.getenv("TRACE_HARBOR_JOB_TOKEN", "")
     if re.fullmatch(r"[0-9a-f]{32}", token):
         env["TRACE_HARBOR_JOB_TOKEN"] = token

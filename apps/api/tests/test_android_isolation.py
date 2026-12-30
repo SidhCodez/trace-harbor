@@ -82,6 +82,7 @@ def test_android_environment_is_sanitized_and_keeps_limits_and_token(tmp_path, m
     assert env["TMPDIR"] == str(tmp_path / "home")
     assert env["TRACE_HARBOR_MEMORY_LIMIT_BYTES"] == str(128 * 1024**2)
     assert env["TRACE_HARBOR_PARSER_CACHE"] == str((tmp_path / "cache").resolve())
+    assert env["TRACE_HARBOR_ANDROID_DB_SIZE"] == str(1024**3)
     assert env["TRACE_HARBOR_JOB_TOKEN"] == token
     command = sandbox.android_worker_command(settings, "https://github.com/octocat/Hello-World")
     assert command[:2] == [sys.executable, "-c"]
@@ -99,6 +100,32 @@ def test_android_environment_is_sanitized_and_keeps_limits_and_token(tmp_path, m
     )
     assert "TRACE_HARBOR_JOB_TOKEN" not in bad
     assert "TRACE_HARBOR_PARSER_CACHE" not in bad
+
+
+def test_android_database_cap_patch_keeps_explicit_value(tmp_path, monkeypatch):
+    from trace_harbor_api import android_compat
+
+    class Database:
+        def __init__(self, database_path=None, *, max_db_size=1 << 43):
+            self.database_path = database_path
+            self.max_db_size = max_db_size
+
+    module = type(sys)("real_ladybug.database")
+    module.Database = Database
+    package = type(sys)("real_ladybug")
+    package.database = module
+    monkeypatch.setitem(sys.modules, "real_ladybug", package)
+    monkeypatch.setitem(sys.modules, "real_ladybug.database", module)
+    monkeypatch.setenv(android_compat.DATABASE_SIZE_ENV, str(1024**3))
+    android_compat.apply_database_size_limit()
+    assert Database("graph").max_db_size == 1024**3
+    assert Database("graph", max_db_size=4096).max_db_size == 4096
+    monkeypatch.delenv(android_compat.DATABASE_SIZE_ENV)
+    from trace_harbor_api.engine import worker_environment
+
+    assert "TRACE_HARBOR_ANDROID_DB_SIZE" not in worker_environment(str(tmp_path))
+    monkeypatch.setenv(android_compat.DATABASE_SIZE_ENV, str(1024**3))
+    assert worker_environment(str(tmp_path))["TRACE_HARBOR_ANDROID_DB_SIZE"] == str(1024**3)
 
 
 def test_android_worker_result_cleans_descendants(tmp_path, monkeypatch):
