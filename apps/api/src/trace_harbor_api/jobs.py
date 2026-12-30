@@ -231,7 +231,7 @@ class Jobs:
         try:
             if self.analyze:
                 snapshot = await self.analyze(url, progress)
-            elif self.settings.worker_isolation == "linux":
+            elif self.settings.worker_isolation in {"linux", "android"}:
                 from .sandbox import run_isolated
 
                 snapshot = await run_isolated(self.settings, url, progress)

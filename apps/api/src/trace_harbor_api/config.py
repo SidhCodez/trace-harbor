@@ -66,8 +66,8 @@ class Settings:
             or callback.fragment
         ):
             raise ValueError("GITHUB_CALLBACK_URL must be an HTTP(S) URL without credentials")
-        if self.worker_isolation not in {"linux", "local"}:
-            raise ValueError("WORKER_ISOLATION must be linux or local")
+        if self.worker_isolation not in {"linux", "android", "local"}:
+            raise ValueError("WORKER_ISOLATION must be linux, android or local")
         for value, minimum, maximum in [
             (self.worker_memory_mb, 64, 4096),
             (self.worker_disk_mb, 16, 1024),
@@ -91,8 +91,8 @@ class Settings:
                 raise ValueError(
                     "Hosted deployment requires same-origin HTTPS frontend and callback"
                 )
-            if self.worker_isolation != "linux":
-                raise ValueError("Hosted deployment requires Linux worker isolation")
+            if self.worker_isolation not in {"linux", "android"}:
+                raise ValueError("Hosted deployment requires Linux or Android worker isolation")
             if not self.parser_cache_ready:
                 raise ValueError("Provision the pinned parser cache before hosted deployment")
 

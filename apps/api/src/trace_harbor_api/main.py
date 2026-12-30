@@ -49,6 +49,10 @@ def create_app(settings: Settings | None = None, analyze: Analysis | None = None
             from .sandbox import require_runtime
 
             require_runtime()
+        if settings.worker_isolation == "android" and not settings.testing:
+            from .sandbox import require_android_runtime
+
+            require_android_runtime()
         try:
             store.acquire_runtime()
             store.initialize()

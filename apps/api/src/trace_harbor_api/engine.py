@@ -54,6 +54,7 @@ resource.setrlimit(resource.RLIMIT_FSIZE, (256 * 1024**2, 256 * 1024**2))
 resource.setrlimit(resource.RLIMIT_NOFILE, (256, 256))
 resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
 os.umask(0o077)
+memory_limit = int(os.environ.get('TRACE_HARBOR_MEMORY_LIMIT_BYTES', 2 * 1024**3))
 # Ladybug reserves 8 TiB of virtual address space even for tiny graphs. An
 # RLIMIT_AS cap prevents startup, so watch resident memory for the whole group.
 # Deployment must also impose a hard cgroup/container memory ceiling.
@@ -75,7 +76,7 @@ if os.fork() == 0:
                     resident += int(fields[21]) * page_size
             except (FileNotFoundError, ProcessLookupError, PermissionError):
                 continue
-        if resident > 2 * 1024**3:
+        if resident > memory_limit:
             os.killpg(group, signal.SIGKILL)
         time.sleep(0.1)
     os._exit(0)
@@ -104,10 +105,13 @@ def validate_url(url: str) -> tuple[str, str]:
 
 def worker_environment(worker_home: str) -> dict[str, str]:
     """Do not propagate OAuth, cloud, SSH-agent or LLM credentials into analysis."""
-    return {
+    parser_cache = Path(
+        os.getenv("TRACE_HARBOR_PARSER_CACHE", "/opt/trace-harbor-parser-cache")
+    )
+    env = {
         "HOME": worker_home,
-        "XDG_CACHE_HOME": "/opt/trace-harbor-parser-cache"
-        if Path("/opt/trace-harbor-parser-cache/ready.json").is_file()
+        "XDG_CACHE_HOME": str(parser_cache)
+        if (parser_cache / "ready.json").is_file()
         else worker_home,
         "TMPDIR": worker_home,
         "PATH": os.defpath,
@@ -124,6 +128,13 @@ def worker_environment(worker_home: str) -> dict[str, str]:
         "OPENBLAS_NUM_THREADS": "1",
         "OMP_NUM_THREADS": "1",
     }
+    memory_limit = os.getenv("TRACE_HARBOR_MEMORY_LIMIT_BYTES", "")
+    if memory_limit.isdigit():
+        env["TRACE_HARBOR_MEMORY_LIMIT_BYTES"] = memory_limit
+    token = os.getenv("TRACE_HARBOR_JOB_TOKEN", "")
+    if re.fullmatch(r"[0-9a-f]{32}", token):
+        env["TRACE_HARBOR_JOB_TOKEN"] = token
+    return env
 
 
 def inspect_tree(root: Path, *, work_tree: bool = False) -> list[str]:
