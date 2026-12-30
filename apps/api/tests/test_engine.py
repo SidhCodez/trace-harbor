@@ -47,6 +47,7 @@ def test_worker_environment_does_not_forward_credentials(tmp_path, monkeypatch):
     assert env["TMPDIR"] == str(tmp_path)
     assert env["GIT_CONFIG_GLOBAL"] == os.devnull
     assert env["GIT_TERMINAL_PROMPT"] == "0"
+    assert env["PYTHONPATH"] == str(Path(__file__).resolve().parents[1] / "src")
 
 
 def test_tree_rejects_symlinks_and_excess_size(tmp_path, monkeypatch):
