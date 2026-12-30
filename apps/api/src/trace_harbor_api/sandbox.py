@@ -26,7 +26,8 @@ CACHE_MOUNT = "/opt/trace-harbor-parser-cache"
 # Android/PRoot has no namespaces, cgroups or Bubblewrap. The Android app sandbox is the
 # outer boundary; inside it drop to nobody where possible and enforce process/file limits.
 # PRoot setuid is not a filesystem boundary; only trusted engine code runs in this process.
-ANDROID_LIMIT_EXEC = """
+ANDROID_TASK_FLOOR = 1024
+ANDROID_LIMIT_EXEC = f"""
 import os, resource, sys
 cpu, fsize, nofile, tasks, url = sys.argv[1:6]
 cpu, fsize, nofile, tasks = int(cpu), int(fsize), int(nofile), int(tasks)
@@ -56,7 +57,8 @@ if real_uid is not None:
                         break
         except (OSError, ValueError):
             pass
-    tasks_limit = running + tasks
+    # Hidden host tasks share the real app UID; a small exact headroom can block worker threads.
+    tasks_limit = max(running + tasks, {ANDROID_TASK_FLOOR})
 for limit, value in (
     (resource.RLIMIT_CPU, cpu),
     (resource.RLIMIT_FSIZE, fsize),

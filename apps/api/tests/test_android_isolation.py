@@ -84,6 +84,7 @@ def test_android_environment_is_sanitized_and_keeps_limits_and_token(tmp_path, m
     assert env["TRACE_HARBOR_PARSER_CACHE"] == str((tmp_path / "cache").resolve())
     assert env["TRACE_HARBOR_ANDROID_DB_SIZE"] == str(1024**3)
     assert env["TRACE_HARBOR_JOB_TOKEN"] == token
+    assert f"max(running + tasks, {sandbox.ANDROID_TASK_FLOOR})" in sandbox.ANDROID_LIMIT_EXEC
     command = sandbox.android_worker_command(settings, "https://github.com/octocat/Hello-World")
     assert command[:2] == [sys.executable, "-c"]
     assert command[-5:] == [
