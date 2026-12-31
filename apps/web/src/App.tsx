@@ -20,6 +20,7 @@ export default function App() {
     <Route element={<AppShell />}>
       <Route index element={<Landing />} />
       <Route path="signin" element={<SignIn />} />
+      <Route path="login" element={<SignIn />} />
       <Route path="about" element={<About />} />
       <Route element={<RequireSession />}>
         <Route path="account" element={<Account />} />

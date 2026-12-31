@@ -38,8 +38,8 @@ def main() -> int:
         with os.fdopen(fd, 'w') as file:
             file.write(secrets.token_urlsafe(48))
     env = dict(os.environ)
-    env.update(LOCAL_MODE='true', FRONTEND_URL='http://127.0.0.1:5173',
-               GITHUB_CALLBACK_URL='http://127.0.0.1:5173/api/auth/github/callback',
+    env.update(LOCAL_MODE='true', FRONTEND_URL='http://localhost:5173',
+               GITHUB_CALLBACK_URL='http://localhost:5173/api/auth/github/callback',
                SESSION_SECRET=secret_file.read_text())
     commands = [
         [str(python), '-m', 'uvicorn', 'trace_harbor_api.main:app', '--app-dir', 'apps/api/src',

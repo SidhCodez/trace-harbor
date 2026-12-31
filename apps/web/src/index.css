@@ -1,15 +1,19 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
+@import "@fontsource/google-sans/400.css";
+@import "@fontsource/google-sans/500.css";
+@import "@fontsource/google-sans/600.css";
+@import "@fontsource/google-sans/700.css";
 
 /* Single visual contract: DESIGN.md, dark constellation direction. */
 @theme {
-  --color-void: #000000;
-  --color-bone-white: #ffffff;
-  --color-ash-gray: #9a9a9a;
-  --color-silver-mist: #bdbdbd;
-  --color-electric-iris: #8052ff;
-  --color-saffron-spark: #ffb829;
-  --color-deep-verdant: #15846e;
+  --color-void: #ffffff;
+  --color-bone-white: #111111;
+  --color-ash-gray: #575f68;
+  --color-silver-mist: #4a5058;
+  --color-electric-iris: #0f5c46;
+  --color-saffron-spark: #0f5c46;
+  --color-deep-verdant: #0b4635;
   --font-ppneuemontreal: 'Inter Variable', sans-serif;
   --text-caption: 12px;
   --leading-caption: 1.5;
@@ -57,8 +61,9 @@
   --radius-cards: 24px;
   --radius-buttons: 24px;
 
-  --font-sans: 'Inter Variable', sans-serif;
-  --font-display: 'Inter Variable', sans-serif;
+  --font-sans: 'Google Sans', 'Inter Variable', sans-serif;
+  --font-display: 'Google Sans', 'Inter Variable', sans-serif;
+  --font-ui-secondary: 'Inter Variable', sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   --font-weight-medium: 400;
   --tracking-body: 0em;
@@ -70,24 +75,24 @@
   --radius-md: 24px;
   --radius-lg: 24px;
   --radius-xl: 24px;
-  --color-background: var(--color-void);
-  --color-foreground: var(--color-bone-white);
+  --color-background: #ffffff;
+  --color-foreground: #111111;
   --color-card: var(--color-void);
   --color-card-foreground: var(--color-bone-white);
   --color-popover: var(--color-void);
   --color-popover-foreground: var(--color-bone-white);
-  --color-primary: var(--color-electric-iris);
-  --color-primary-foreground: var(--color-bone-white);
+  --color-primary: #0f5c46;
+  --color-primary-foreground: #ffffff;
   --color-secondary: transparent;
   --color-secondary-foreground: var(--color-bone-white);
   --color-muted: var(--color-void);
-  --color-muted-foreground: var(--color-silver-mist);
+  --color-muted-foreground: #4a5058;
   --color-accent: var(--color-void);
-  --color-accent-foreground: var(--color-saffron-spark);
+  --color-accent-foreground: #0f5c46;
   --color-destructive: var(--color-saffron-spark);
   --color-border: transparent;
   --color-input: transparent;
-  --color-ring: var(--color-bone-white);
+  --color-ring: #111111;
   /* Semantic evidence colors are intentionally independent of brand accents. */
   --color-mint-pop: #55db9c;
   --color-sunburst: #ffd731;
@@ -106,18 +111,19 @@
   --section-gap: clamp(60px, 8vw, 120px);
   --card-padding: clamp(24px, 3vw, 38px);
   --element-gap: clamp(6px, 1vw, 18px);
-  --surface-void-canvas: #000000;
-  --surface-deep-verdant-tint: #15846e;
-  --surface-electric-iris: #8052ff;
+  --surface-void-canvas: #ffffff;
+  --surface-deep-verdant-tint: #0b4635;
+  --surface-electric-iris: #0f5c46;
 }
 
 @layer base {
   * { box-sizing: border-box; border-color: var(--color-border); }
-  body { margin: 0; background: var(--color-void); color: var(--color-bone-white); font-family: var(--font-sans); font-size: 18px; font-weight: 200; line-height: 1.5; font-feature-settings: "ss01" on; }
+  body { margin: 0; background: #ffffff; color: #111111; font-family: var(--font-sans); font-size: 18px; font-weight: 400; line-height: 1.5; font-feature-settings: "ss01" on; }
+  html { scroll-behavior: smooth; }
   :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 6px; }
   button, a { -webkit-tap-highlight-color: transparent; }
   a { color: inherit; text-decoration: underline; text-underline-offset: 5px; }
-  ::selection { background: var(--color-electric-iris); color: var(--color-bone-white); }
+  ::selection { background: #0f5c46; color: #ffffff; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 [data-reduce-motion="true"] *, [data-reduce-motion="true"] *::before, [data-reduce-motion="true"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
