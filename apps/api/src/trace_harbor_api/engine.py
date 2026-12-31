@@ -92,6 +92,15 @@ class EngineError(Exception):
         self.hint = hint
 
 
+def _leaf_exceptions(error: BaseException) -> list[BaseException]:
+    if isinstance(error, BaseExceptionGroup):
+        leaves: list[BaseException] = []
+        for child in error.exceptions:
+            leaves.extend(_leaf_exceptions(child))
+        return leaves
+    return [error]
+
+
 def validate_url(url: str) -> tuple[str, str]:
     match = URL_PATTERN.fullmatch(url)
     if not match:
@@ -274,6 +283,36 @@ async def export_snapshot(
     inventory: list[str],
     shim_export: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
+    try:
+        return await _export_snapshot(repo_path, metadata, inventory, shim_export)
+    except TimeoutError as exc:
+        raise EngineError(
+            "TIMEOUT",
+            "Engine export exceeded the five-minute stage limit.",
+            "Choose a smaller repository or a shorter history window.",
+        ) from exc
+    except BaseExceptionGroup as exc:
+        leaves = _leaf_exceptions(exc)
+        engine_error = next((item for item in leaves if isinstance(item, EngineError)), None)
+        if engine_error is not None:
+            raise engine_error from exc
+        if any(isinstance(item, TimeoutError) for item in leaves):
+            raise EngineError(
+                "TIMEOUT",
+                "Engine export exceeded the five-minute stage limit.",
+                "Choose a smaller repository or a shorter history window.",
+            ) from exc
+        if any(isinstance(item, asyncio.CancelledError) for item in leaves):
+            raise asyncio.CancelledError from exc
+        raise
+
+
+async def _export_snapshot(
+    repo_path: Path,
+    metadata: dict[str, Any],
+    inventory: list[str],
+    shim_export: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     """Use only the discoverable public query/archaeology tools on a private stdio pipe."""
     command = engine_command()
     notes: list[str] = []
@@ -295,8 +334,15 @@ async def export_snapshot(
                     await session.initialize()
 
                     async def call(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
-                        async with asyncio.timeout(30):
-                            result = await session.call_tool(name, arguments)
+                        try:
+                            async with asyncio.timeout(30):
+                                result = await session.call_tool(name, arguments)
+                        except TimeoutError as exc:
+                            raise EngineError(
+                                "TIMEOUT",
+                                "The engine did not answer the result export in time.",
+                                "Retry the analysis; the host may have been busy.",
+                            ) from exc
                         if result.isError:
                             raise EngineError(
                                 "EXPORT_FAILED", "The engine could not export its graph."
@@ -512,7 +558,11 @@ async def analyze_repository(
                     ) from exc
                 return await export_snapshot(repo_path, metadata, inventory, shims)
         except TimeoutError as exc:
-            raise EngineError("TIMEOUT", "Analysis exceeded the ten-minute total limit.") from exc
+            raise EngineError(
+                "TIMEOUT",
+                "Analysis exceeded the time limit.",
+                "Choose a smaller repository or a shorter history window.",
+            ) from exc
         except EngineError:
             raise
         except asyncio.CancelledError:

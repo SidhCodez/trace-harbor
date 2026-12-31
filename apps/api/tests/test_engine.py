@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import json
 import os
 import sys
@@ -175,6 +176,86 @@ def test_cancellation_stops_mcp_export_process_group(tmp_path, monkeypatch):
             status = Path("/proc") / (tmp_path / filename).read_text() / "stat"
             if status.exists():
                 assert status.read_text().rsplit(")", 1)[1].split()[0] == "Z"
+
+    asyncio.run(scenario())
+
+
+def test_export_unwraps_anyio_timeout_group(tmp_path, monkeypatch):
+    class FakeSession:
+        def __init__(self, read, write):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, tb):
+            if exc is not None:
+                raise ExceptionGroup("session", [exc]) from None
+
+        async def initialize(self):
+            return None
+
+        async def call_tool(self, name, arguments):
+            raise TimeoutError
+
+    @contextlib.asynccontextmanager
+    async def fake_stdio(*args, **kwargs):
+        try:
+            yield object(), object()
+        except BaseException as exc:
+            raise ExceptionGroup("stdio", [exc]) from None
+
+    monkeypatch.setattr(engine, "engine_command", lambda: "forensic")
+    monkeypatch.setattr(engine, "stdio_client", fake_stdio)
+    monkeypatch.setattr(engine, "ClientSession", FakeSession)
+
+    async def scenario():
+        with pytest.raises(EngineError) as error:
+            await engine.export_snapshot(tmp_path, {}, [])
+        assert error.value.code == "TIMEOUT"
+        assert "export" in error.value.message
+
+    asyncio.run(scenario())
+
+
+def test_export_unwraps_anyio_engine_error_group(tmp_path, monkeypatch):
+    class FailingResult:
+        isError = True
+        content = []
+        structuredContent = None
+
+    class FakeSession:
+        def __init__(self, read, write):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, exc_type, exc, tb):
+            if exc is not None:
+                raise ExceptionGroup("session", [exc]) from None
+
+        async def initialize(self):
+            return None
+
+        async def call_tool(self, name, arguments):
+            return FailingResult()
+
+    @contextlib.asynccontextmanager
+    async def fake_stdio(*args, **kwargs):
+        try:
+            yield object(), object()
+        except BaseException as exc:
+            raise ExceptionGroup("stdio", [exc]) from None
+
+    monkeypatch.setattr(engine, "engine_command", lambda: "forensic")
+    monkeypatch.setattr(engine, "stdio_client", fake_stdio)
+    monkeypatch.setattr(engine, "ClientSession", FakeSession)
+
+    async def scenario():
+        with pytest.raises(EngineError) as error:
+            await engine.export_snapshot(tmp_path, {}, [])
+        assert error.value.code == "EXPORT_FAILED"
 
     asyncio.run(scenario())
 
