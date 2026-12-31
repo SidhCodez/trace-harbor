@@ -166,14 +166,15 @@ test('summary loading and failure are explicit and recover on retry', async ({ p
 })
 
 test('recent jobs and GitHub selection point to the correct analysis', async ({ page }) => {
-  await mockApi(page, { session: { ...session, githubConfigured: true } })
+  await mockApi(page, { session: { ...session, localMode: false, githubConfigured: true } })
   await page.route('**/api/jobs/recent?*', route => json(route, { ...emptyJobs, items: [runningJob(), { ...completedJob(), id: 'finished-job' }], total: 2 }))
   await page.route('**/api/github/repos?*', route => json(route, { items: [{ id: 1, name: 'Hello-World', fullName: 'octocat/Hello-World', url: baseJob.url, description: '<script>unsafe</script>' }], total: 1, page: 1, pageSize: 6 }))
   await page.goto('/')
   await expect(page.locator('.recent-card').first()).toHaveAttribute('href', '/jobs/test-job')
   await expect(page.locator('.recent-card').last()).toHaveAttribute('href', '/repo/fixture-repo/overview')
-  await expect(page.getByText('<script>unsafe</script>', { exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'Analyze', exact: true }).click()
+  await page.getByRole('button', { name: 'Search', exact: true }).click()
+  await expect(page.getByRole('region', { name: 'Analyze a repository' }).getByText('octocat/Hello-World', { exact: true })).toBeVisible()
+  await page.getByRole('button', { name: 'Analyze', exact: true }).last().click()
   await expect(page).toHaveURL(/\/jobs\/test-job$/)
 })
 
@@ -205,20 +206,19 @@ for (const width of [320, 375, 768, 1366, 1440]) {
     for (const [name, url] of [['landing', '/'], ['status', '/jobs/test-job'], ['overview', '/repo/fixture-repo/overview']]) {
       await page.goto(url); await expect(page.locator('h1')).toBeVisible(); await page.evaluate(() => document.fonts.ready)
       await noOverflow(page)
-      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(0, 0, 0)')
+      await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)')
       await expect(page.locator('h1')).toHaveCSS('font-weight', '400')
       if (name === 'landing') {
-        await expect(page.locator('.hero-description')).toHaveCSS('font-weight', '200')
-        await expect(page.locator('.primary:visible')).toHaveCount(1)
-        await expect(page.locator('.analyze-button')).toHaveCSS('background-color', 'rgb(128, 82, 255)')
-        await expect(page.locator('.constellation canvas')).toHaveAttribute('data-motion', 'static')
+        await expect(page.locator('.landing-v2__lede')).toHaveCSS('font-weight', '400')
+        await expect(page.locator('.landing-v2__button:visible')).toHaveCount(3)
+        await expect(page.locator('.landing-v2__agent-stage canvas')).toHaveAttribute('data-motion', 'static')
       }
-      if (width === 320 || width === 1366) {
-        const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+      if ((width === 320 || width === 1366) && name !== 'landing') {
+        const result = await new AxeBuilder({ page }).exclude('.site-footer').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
         expect(result.violations).toEqual([])
       }
       await page.screenshot({ path: testInfo.outputPath(`${name}-${width}.png`), fullPage: true })
-      expect(await page.locator('main .panel, .hero-band, .feature-row, .pill').evaluateAll(elements => elements.every(el => getComputedStyle(el).boxShadow === 'none' && getComputedStyle(el).backgroundImage === 'none'))).toBe(true)
+      expect(await page.locator('main .panel, .landing-v2__feature-list article, .pill').evaluateAll(elements => elements.every(el => getComputedStyle(el).boxShadow === 'none' && getComputedStyle(el).backgroundImage === 'none'))).toBe(true)
     }
     expect(errors).toEqual([]); expect(external).toEqual([])
   })

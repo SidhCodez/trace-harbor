@@ -1414,6 +1414,44 @@
         "pageSize"
       ]
     },
+    "AccountRepository": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "url": { "type": "string" },
+        "analyzedAt": { "type": ["string", "null"] },
+        "state": { "type": "string", "enum": ["analyzed", "queued", "running", "failed", "cancelled"] },
+        "commits": { "type": "integer", "minimum": 0 },
+        "files": { "type": "integer", "minimum": 0 },
+        "symbols": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["id", "name", "url", "analyzedAt", "state", "commits", "files", "symbols"]
+    },
+    "AccountActivity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "date": { "type": "string" },
+        "count": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["date", "count"]
+    },
+    "AccountSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "repositories": { "type": "array", "items": { "$ref": "#/$defs/AccountRepository" } },
+        "repositoryTotal": { "type": "integer", "minimum": 0 },
+        "analyzedRepositories": { "type": "integer", "minimum": 0 },
+        "commits": { "type": "integer", "minimum": 0 },
+        "files": { "type": "integer", "minimum": 0 },
+        "symbols": { "type": "integer", "minimum": 0 },
+        "activity": { "type": "array", "items": { "$ref": "#/$defs/AccountActivity" } }
+      },
+      "required": ["repositories", "repositoryTotal", "analyzedRepositories", "commits", "files", "symbols", "activity"]
+    },
     "Hotpaths": {
       "type": "object",
       "additionalProperties": false,

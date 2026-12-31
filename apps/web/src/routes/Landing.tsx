@@ -4,13 +4,14 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { ArrowRight, ArrowUpRight, LoaderCircle, Search } from 'lucide-react'
 import { useGSAP } from '@gsap/react'
 import gsap from 'gsap'
-import { isPublicRepositoryUrl, type AnalyzeResponse, type GithubRepos, type RecentJobs } from '@trace-harbor/contracts'
+import { isPublicRepositoryUrl, type AnalyzeResponse, type RecentJobs } from '@trace-harbor/contracts'
 import { api } from '@/lib/api'
 import { useMotion, useSession } from '@/components/layout/state'
 import { ErrorState, Loading, Pagination, StatusBadge } from '@/components/layout/Shared'
 import { ConfidenceBadge } from '@/components/confidence'
 import { formatDate } from '@/components/layout/format'
 import { ParticleAgent } from '@/components/ui/particle-agent'
+import { PublicRepositorySearch } from '@/components/repositories/PublicRepositorySearch'
 
 const urlMessage = 'Enter a public GitHub repository URL like https://github.com/owner/repo'
 export function Landing() {
@@ -21,10 +22,8 @@ export function Landing() {
   const scope = useRef<HTMLDivElement>(null)
   const [url, setUrl] = useState(() => (location.state as { repositoryUrl?: string } | null)?.repositoryUrl || '')
   const [validation, setValidation] = useState('')
-  const [repoPage, setRepoPage] = useState(1)
   const [jobsPage, setJobsPage] = useState(1)
   const recent = useQuery({ queryKey: ['jobs', jobsPage], queryFn: ({ signal }) => api<RecentJobs>(`/jobs/recent?page=${jobsPage}&pageSize=6`, { signal }), enabled: Boolean(session.user), staleTime: 10_000 })
-  const github = useQuery({ queryKey: ['github', repoPage], queryFn: ({ signal }) => api<GithubRepos>(`/github/repos?page=${repoPage}&pageSize=6`, { signal }), enabled: Boolean(session.user && session.githubConfigured && !session.localMode), retry: false })
   const analyze = useMutation({ mutationFn: (value: string) => api<AnalyzeResponse>('/analyze', { method: 'POST', body: JSON.stringify({ url: value }) }), onSuccess: data => navigate(`/jobs/${data.jobId}`) })
   useGSAP(() => {
     if (reduced) return
@@ -71,7 +70,7 @@ export function Landing() {
     <section className="landing-v2__final" aria-label="Start an analysis"><div><p className="landing-v2__eyebrow">READY WHEN YOU ARE</p><h2>Bring one codebase<br /><em>into focus.</em></h2></div><button className="landing-v2__button landing-v2__button--lime" type="button" onClick={() => document.getElementById('repository-url')?.focus()}>Analyze a repository <ArrowUpRight size={17} aria-hidden="true" /></button></section>
     {session.user && <div className="page landing-results">
       {recent.isPending ? <Loading label="Loading recent analyses" /> : recent.isError ? <ErrorState error={recent.error} retry={() => recent.refetch()} /> : recent.data?.items.length ? <section><div className="section-heading"><div><p className="eyebrow">PICK UP THE THREAD</p><h2>Recent analyses</h2></div><span>{recent.data.total} saved jobs</span></div><div className="recent-grid">{recent.data.items.map(job => <Link className="recent-card" key={job.id} to={job.state === 'completed' ? `/repo/${job.repoId}/overview` : `/jobs/${job.id}`}><StatusBadge state={job.state} /><h3>{job.repoName}</h3><div className="split"><time>{job.startedAt ? formatDate(job.startedAt) : 'Waiting to start'}</time><ArrowUpRight size={20} aria-hidden="true" /></div></Link>)}</div>{recent.data.total > 6 && <Pagination {...recent.data} change={setJobsPage} />}</section> : null}
-      {session.githubConfigured && !session.localMode && <section className="github-picker"><div className="section-heading"><div><p className="eyebrow">YOUR PUBLIC REPOSITORIES</p><h2>Choose a starting point</h2></div></div>{github.isPending ? <Loading label="Loading GitHub repositories" /> : github.isError ? <ErrorState error={github.error} retry={() => github.refetch()} /> : github.data?.items.length ? <><ul className="github-repo-list">{github.data.items.map(repo => <li key={repo.id}><div><strong>{repo.fullName}</strong><p>{repo.description || 'No repository description.'}</p></div><button className="pill" disabled={analyze.isPending} onClick={() => startAnalysis(repo.url)}>Analyze <ArrowUpRight size={16} aria-hidden="true" /></button></li>)}</ul><Pagination {...github.data} change={setRepoPage} /></> : <p>No public repositories found. Paste a public GitHub URL above.</p>}</section>}
+      <PublicRepositorySearch onAnalyze={startAnalysis} />
     </div>}
   </div>
 }

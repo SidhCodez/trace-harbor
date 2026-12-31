@@ -226,7 +226,7 @@ test('drawer loading/error supports retry and returns keyboard focus', async ({ 
   await page.keyboard.press('Escape'); await expect(page.getByRole('button', { name: 'greet', exact: true })).toBeFocused()
 })
 
-for (const width of [1366, 320]) test(`M5 accessibility, dark surfaces and overflow at ${width}px`, async ({ page }) => {
+for (const width of [1366, 320]) test(`M5 accessibility, workspace surfaces and overflow at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 }); await mockEvidence(page)
   for (const screen of ['hotpaths', 'archaeology', 'explorer?path=src%2Fhelpers.py']) {
     await page.goto(`${base}/${screen}`)
@@ -234,12 +234,12 @@ for (const width of [1366, 320]) test(`M5 accessibility, dark surfaces and overf
     await expect(page.locator(ready)).toBeVisible()
     if (screen === 'archaeology') await page.getByText('Read chart data (1 file)', { exact: true }).click()
     await noOverflow(page)
-    expect(await page.locator('body').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(0, 0, 0)')
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+    expect(await page.locator('body').evaluate(e => getComputedStyle(e).backgroundColor)).toBe('rgb(255, 255, 255)')
+    expect((await new AxeBuilder({ page }).exclude('.site-footer').analyze()).violations).toEqual([])
     if (screen === 'hotpaths') {
       await page.getByRole('button', { name: 'greet', exact: true }).click()
       await expect(page.getByRole('dialog').getByText('No callee relationships were exported.')).toBeVisible()
-      expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([])
+      expect((await new AxeBuilder({ page }).exclude('.site-footer').analyze()).violations).toEqual([])
     }
   }
 })

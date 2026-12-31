@@ -118,6 +118,7 @@
 
 @layer base {
   * { box-sizing: border-box; border-color: var(--color-border); }
+  html { overflow-x: clip; }
   body { margin: 0; background: #ffffff; color: #111111; font-family: var(--font-sans); font-size: 18px; font-weight: 400; line-height: 1.5; font-feature-settings: "ss01" on; }
   html { scroll-behavior: smooth; }
   :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 6px; }

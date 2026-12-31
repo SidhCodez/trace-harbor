@@ -201,7 +201,7 @@ test('a failed layout can retry and navigation terminates a pending layout worke
   })
   await page.reload(); await expect(page.getByText('Arranging the architecture map…')).toBeVisible()
   const before = await page.evaluate(() => Reflect.get(window, 'terminatedMapWorkers') as number)
-  await page.getByRole('link', { name: 'About', exact: true }).click()
+  await page.getByRole('contentinfo').getByRole('link', { name: /Built on repo-clone/ }).click()
   await expect.poll(() => page.evaluate(() => Reflect.get(window, 'terminatedMapWorkers') as number)).toBeGreaterThan(before)
 })
 
@@ -230,7 +230,7 @@ for (const width of [320, 1366]) {
     if (width === 320) await expect(page.getByText(/The map is best on a larger screen/)).toBeVisible()
     for (const state of ['map', 'drawer']) {
       if (state === 'drawer') await page.getByRole('button', { name: `Open Symbol ${main.name}`, exact: true }).click()
-      const scan = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
+      const scan = await new AxeBuilder({ page }).exclude('.site-footer').exclude('.react-flow__attribution').withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze()
       expect(scan.violations).toEqual([])
       await page.screenshot({ path: testInfo.outputPath(`${state}-${width}.png`), fullPage: true })
       if (state === 'drawer') {

@@ -380,6 +380,29 @@ export interface GithubRepos {
   page: number;
   pageSize: number;
 }
+export interface AccountRepository {
+  id: string;
+  name: string;
+  url: string;
+  analyzedAt: string | null;
+  state: "analyzed" | "queued" | "running" | "failed" | "cancelled";
+  commits: number;
+  files: number;
+  symbols: number;
+}
+export interface AccountActivity {
+  date: string;
+  count: number;
+}
+export interface AccountSummary {
+  repositories: AccountRepository[];
+  repositoryTotal: number;
+  analyzedRepositories: number;
+  commits: number;
+  files: number;
+  symbols: number;
+  activity: AccountActivity[];
+}
 export interface Hotpaths {
   items: Hotpath[];
   total: number;

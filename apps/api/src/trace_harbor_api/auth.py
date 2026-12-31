@@ -235,7 +235,9 @@ class Auth:
     def github_headers(token: str) -> dict[str, str]:
         return {"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json"}
 
-    async def github_repositories(self, user: User, page: int, page_size: int) -> dict[str, Any]:
+    async def github_repositories(
+        self, user: User, page: int, page_size: int, search: str = ""
+    ) -> dict[str, Any]:
         if user.provider != "github" or not user.token:
             raise ApiError(
                 409,
@@ -251,20 +253,41 @@ class Auth:
                 headers = self.github_headers(token)
                 profile = await client.get("https://api.github.com/user", headers=headers)
                 profile.raise_for_status()
-                result = await client.get(
-                    f"https://api.github.com/users/{user.login}/repos",
-                    headers=headers,
-                    params={
-                        "type": "owner",
-                        "sort": "updated",
-                        "per_page": page_size,
-                        "page": page,
-                    },
-                )
+                if search.strip():
+                    result = await client.get(
+                        "https://api.github.com/search/repositories",
+                        headers=headers,
+                        params={
+                            "q": f"user:{user.login} {search.strip()}",
+                            "sort": "updated",
+                            "order": "desc",
+                            "per_page": page_size,
+                            "page": page,
+                        },
+                    )
+                else:
+                    result = await client.get(
+                        f"https://api.github.com/users/{user.login}/repos",
+                        headers=headers,
+                        params={
+                            "type": "owner",
+                            "sort": "updated",
+                            "per_page": page_size,
+                            "page": page,
+                        },
+                    )
                 result.raise_for_status()
-                rows = result.json()
+                payload = result.json()
+                rows = payload.get("items", []) if search.strip() else payload
                 profile_data = profile.json()
-                total = profile_data.get("public_repos") if isinstance(profile_data, dict) else None
+                if isinstance(profile_data, dict):
+                    total = (
+                        payload.get("total_count")
+                        if search.strip()
+                        else profile_data.get("public_repos")
+                    )
+                else:
+                    total = None
                 if type(total) is not int or total < 0:
                     raise ValueError("Invalid public repository count")
         except httpx.HTTPStatusError as exc:

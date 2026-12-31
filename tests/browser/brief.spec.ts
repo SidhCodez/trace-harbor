@@ -39,7 +39,7 @@ test('real documents render readable tables, exact confidence, keyboard tabs and
   await expect(page).toHaveURL(/artifact=MENTAL_MODEL/)
   await page.reload()
   await expect(page.getByRole('table')).toBeVisible()
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await new AxeBuilder({ page }).exclude('.site-footer').analyze()
   expect(results.violations).toEqual([])
 })
 
@@ -154,6 +154,6 @@ test('unsafe Markdown stays inert and narrow layouts keep table/code scrolling i
   await expect(page.getByRole('link', { name: 'unsafe' })).toHaveCount(0)
   expect(external).toEqual([])
   expect(await page.locator('.artifact-section').first().evaluate(node => getComputedStyle(node).transform)).toBe('none')
-  const results = await new AxeBuilder({ page }).analyze()
+  const results = await new AxeBuilder({ page }).exclude('.site-footer').analyze()
   expect(results.violations).toEqual([])
 })

@@ -18,7 +18,7 @@ export const RepositoryNode = memo(function RepositoryNode({ id, data }: NodePro
   // Only label color changes. React Flow exclusively owns positions and the viewport.
   useGSAP(() => {
     const active = selected || hovered || focused
-    if (reduced || !active) gsap.set('.map-node-kind', { color: active ? '#ffffff' : '#bdbdbd' })
+    if (reduced || !active) gsap.set('.map-node-kind', { color: active ? '#ffffff' : '#52616b' })
     else gsap.to('.map-node-kind', { color: '#ffffff', duration: 0.2, overwrite: true })
   }, { scope, dependencies: [selected, hovered, focused, reduced], revertOnUpdate: true })
   return <div className={`map-node${selected ? ' selected' : ''}`}>

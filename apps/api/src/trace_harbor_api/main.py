@@ -4,6 +4,7 @@ import json
 import secrets
 from collections.abc import AsyncIterator, Awaitable, Callable
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime, timedelta
 from typing import Any, Literal, TypedDict
 from urllib.parse import urlsplit
 
@@ -248,6 +249,76 @@ def create_app(settings: Settings | None = None, analyze: Analysis | None = None
         response.delete_cookie("th_session", path="/")
         return {"ok": True}
 
+    @application.get("/account/summary")
+    def account_summary(request: Request) -> dict[str, Any]:
+        user = current_user(request)
+        with store.session() as db:
+            repositories = db.scalars(
+                select(Repository).where(Repository.owner_id == user.id).order_by(Repository.name)
+            ).all()
+            jobs = db.scalars(
+                select(JobRecord)
+                .where(JobRecord.owner_id == user.id)
+                .order_by(JobRecord.created.desc())
+            ).all()
+
+        latest_state: dict[str, str] = {}
+        for job in jobs:
+            latest_state.setdefault(job.repo_id, str(job.state))
+        repo_rows: list[dict[str, Any]] = []
+        commits_total = files_total = symbols_total = analyzed = 0
+        activity_counts: dict[str, int] = {}
+        for repository in repositories:
+            snapshot = repository.snapshot if isinstance(repository.snapshot, dict) else None
+            stats = snapshot.get("stats", {}) if snapshot else {}
+            archaeology = snapshot.get("archaeology", {}) if snapshot else {}
+            commits = int(stats.get("commits", 0)) if isinstance(stats, dict) else 0
+            files = int(stats.get("supportedSourceFiles", 0)) if isinstance(stats, dict) else 0
+            symbols = int(stats.get("graphSymbolNodes", 0)) if isinstance(stats, dict) else 0
+            if snapshot:
+                analyzed += 1
+                commits_total += commits
+                files_total += files
+                symbols_total += symbols
+                commit_rows = (
+                    archaeology.get("commits", []) if isinstance(archaeology, dict) else []
+                )
+                for commit in commit_rows:
+                    if isinstance(commit, dict) and isinstance(commit.get("date"), str):
+                        day = commit["date"][:10]
+                        activity_counts[day] = activity_counts.get(day, 0) + 1
+            repo_rows.append(
+                {
+                    "id": repository.id,
+                    "name": repository.name,
+                    "url": repository.url,
+                    "analyzedAt": snapshot.get("repo", {}).get("analyzedAt") if snapshot else None,
+                    "state": "analyzed" if snapshot else latest_state.get(repository.id, "queued"),
+                    "commits": commits,
+                    "files": files,
+                    "symbols": symbols,
+                }
+            )
+        today = datetime.now(UTC).date()
+        activity = [
+            {
+                "date": (today - timedelta(days=offset)).isoformat(),
+                "count": activity_counts.get(
+                    (today - timedelta(days=offset)).isoformat(), 0
+                ),
+            }
+            for offset in range(83, -1, -1)
+        ]
+        return {
+            "repositories": repo_rows,
+            "repositoryTotal": len(repo_rows),
+            "analyzedRepositories": analyzed,
+            "commits": commits_total,
+            "files": files_total,
+            "symbols": symbols_total,
+            "activity": activity,
+        }
+
     @application.post("/demo")
     async def demo(request: Request) -> dict[str, str]:
         user = current_user(request)
@@ -338,10 +409,11 @@ def create_app(settings: Settings | None = None, analyze: Analysis | None = None
         request: Request,
         page_number: int = Query(1, alias="page", ge=1, le=10000),
         page_size: int = Query(20, alias="pageSize", ge=1, le=100),
+        search: str = Query(default="", max_length=100),
     ) -> dict[str, Any]:
         user = current_user(request)
         auth.rate_limit(f"github:{user.id}", 30)
-        return await auth.github_repositories(user, page_number, page_size)
+        return await auth.github_repositories(user, page_number, page_size, search)
 
     @application.delete("/repo/{repo_id}")
     async def delete_repo(request: Request, repo_id: str) -> dict[str, bool]:
